@@ -76,6 +76,17 @@ bool RenderThread::CreateGLResources()
     return true;
 }
 
+OHNativeWindow *RenderThread::GetNativeImageWindow() {
+    if (nativeImageWindow_ != nullptr) {
+        return nativeImageWindow_;
+    }
+    while (nativeImageWindow_ == nullptr) {
+        std::unique_lock<std::mutex> lock(nativeImageSurfaceIdMutex_);
+        wakeUpCond_.wait(lock);
+    }
+    return nativeImageWindow_;
+}
+
 void RenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t height)
 {
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "RenderThread", "UpdateNativeWindow.");
@@ -87,7 +98,7 @@ void RenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t hei
             }
             nativeWindow_ = nativeWindow;
             if (nativeWindow_ != nullptr) {
-                (void)OH_NativeWindow_NativeObjectUnreference(nativeWindow_);
+                (void)OH_NativeWindow_NativeObjectReference(nativeWindow_);
             }
         }
         if (nativeWindow_ != nullptr) {
@@ -279,8 +290,8 @@ void RenderThread::DrawImage()
     }
     ret = OH_NativeImage_GetTransformMatrix(nativeImage_, matrix_);
 
-    vulkanRenderContext_->hwBufferToTexture(nativeBuffer, matrix_);
-    vulkanRenderContext_->render();
+//    vulkanRenderContext_->hwBufferToTexture(nativeBuffer, matrix_);
+//    vulkanRenderContext_->render();
     OH_NativeWindow_NativeObjectUnreference(inBuffer);
     OH_NativeImage_ReleaseNativeWindowBuffer(nativeImage_, inBuffer, -1);
 }

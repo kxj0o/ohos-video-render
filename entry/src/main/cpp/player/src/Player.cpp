@@ -33,7 +33,6 @@ int32_t Player::CreateVideoDecoder() {
         OH_LOG_INFO(LOG_APP, "Create video decoder failed, mime:%{public}s", sampleInfo_.videoCodecMime.c_str());
     } else {
         videoDecContext_ = new CodecUserData;
-        sampleInfo_.window = NativeXComponentSample::PluginManager::GetInstance()->pluginWindow_;
         ret = videoDecoder_->Config(sampleInfo_, videoDecContext_);
         if(!(ret == AVCODEC_SAMPLE_ERR_OK)) {
             OH_LOG_ERROR(LOG_APP, "Video Decoder config failed");
@@ -161,7 +160,7 @@ void Player::Release() {
     
     doneCond_.notify_all();
     // Trigger the callback
-    sampleInfo_.playDoneCallback(sampleInfo_.playDoneCallbackData);
+//    sampleInfo_.playDoneCallback(sampleInfo_.playDoneCallbackData);
 
     OH_LOG_INFO(LOG_APP, "Succeed");
 }

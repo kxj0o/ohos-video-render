@@ -2,6 +2,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import player from 'libplayer.so';
 import { resourceManager } from '@kit.LocalizationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 
 const DOMAIN = 0x0000;
 
@@ -14,6 +15,20 @@ struct Index {
 
   aboutToAppear(): void {
     this.resourceManager = this.getUIContext().getHostContext()?.resourceManager;
+    let path = this.getUIContext().getHostContext()?.filesDir + '/rawfile';
+    if (!fs.accessSync(path)) {
+      fs.mkdirSync(path);
+    }
+    let buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/vert.spv');
+    let file = fs.openSync(path + '/vert.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+    if (buffer != null) {
+      fs.writeSync(file.fd, buffer.buffer);
+    }
+    buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/frag.spv');
+    file = fs.openSync(path + '/frag.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+    if (buffer != null) {
+      fs.writeSync(file.fd, buffer.buffer);
+    }
   }
 
   build() {
@@ -47,9 +62,7 @@ struct Index {
                   let size = value.length;
                   console.log(`value fd:${fd},offset:${offset},size:${size}`)
 
-                  player.playNative(fd, offset, size, () => {
-                    console.log('123')
-                  })
+                  player.playNative(fd, offset, size);
                 });
             }
           })

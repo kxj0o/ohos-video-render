@@ -21,6 +21,14 @@
 #include <native_buffer/native_buffer.h>
 #include "VulkanRender.h"
 #include "VulkanUtils.h"
+#include <iostream>
+#include <fstream>
+#include <algorithm>
+#include <cstring>
+#include <cstdlib>
+#include <cstdint>
+#include <optional>
+#include <set>
 
 namespace NativeXComponentSample {
 static bool inline CheckResult(VkResult result)
@@ -32,17 +40,17 @@ static bool inline CheckResult(VkResult result)
     return true;
 }
 
-VulkanRenderer::VulkanRenderer() { utils::LoadVulkanLibrary(); }
+VulkanRenderer::VulkanRenderer() { vkExample::utils::LoadVulkanLibrary(); }
 
 void VulkanRenderer::SetupWindow(NativeWindow *nativeWindow)
 {
     nativeWindow_ = nativeWindow;
     CreateInstance();
-    utils::LoadVulkanFunctions(instance);
+    vkExample::utils::LoadVulkanFunctions(instance);
     CreateSurface();
     PickPhysicalDevice();
     CreateLogicalDevice();
-    utils::LoadVulkanFunctions(device);
+    vkExample::utils::LoadVulkanFunctions(device);
 
     createSwapChain();
     createRenderPass();
@@ -59,9 +67,9 @@ bool VulkanRenderer::CreateInstance()
 {
     VkApplicationInfo appInfo{};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-    appInfo.pApplicationName = "NativeImageDemo";
+    appInfo.pApplicationName = "VideoRender";
     appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
-    appInfo.pEngineName = "NativeImageDemo";
+    appInfo.pEngineName = "VideoRender";
     appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
     appInfo.apiVersion = VK_API_VERSION_1_0;
 
@@ -122,8 +130,8 @@ std::vector<const char *> VulkanRenderer::GetRequiredExtensions()
             }
             extensions.push_back(enabledExt);
         }
-        return extensions;
     }
+    return extensions;
 }
 
 
@@ -496,9 +504,9 @@ void VulkanRenderer::createUniformBuffer() {
 }
 
 // load spirv shaders in phone.
-VkShaderModule VulkanRenderer::LoadSPIRVShader(std::string filename) 
+VkShaderModule VulkanRenderer::LoadSPIRVShader(std::string filename)
 {
-    // Read shaders from sandbox. The path can be found in function aboutToAppear() in /ets/pages/Index.ets.
+    // Read shader from sandbox. The path can be found in function aboutToAppear() in /ets/pages/Index.ets.
     std::string spvPath = "/data/storage/el2/base/haps/entry/files/rawfile/" + filename + ".spv";
     constexpr size_t maxShaderSize = 1000000;
     size_t shaderSize;
@@ -508,28 +516,30 @@ VkShaderModule VulkanRenderer::LoadSPIRVShader(std::string filename)
     if (is.is_open()) {
         shaderSize = is.tellg();
         is.seekg(0, std::ios::beg);
-        // copy file contents into a buffer
+        // Copy file contents into a buffer
         if (shaderSize == 0 || shaderSize > maxShaderSize) {
-            shaderCode = new char[shaderSize];
-            is.read(shaderCode, shaderSize);
-            is.close();
+            OH_LOG_ERROR(LOG_APP, "Failed to load spriv shader. The shader size is invalid!");
         }
+        shaderCode = new char[shaderSize];
+        is.read(shaderCode, shaderSize);
+        is.close();
+    }
 
-        if (shaderCode) {
-            // Create a new shaders module that will be used for pipline creation
-            VkShaderModuleCreateInfo moduleCreateInfo{};
-            moduleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-            moduleCreateInfo.codeSize = shaderSize;
-            moduleCreateInfo.pCode = (uint32_t *)shaderCode;
+    if (shaderCode) {
+        // Create a new shader module that will be used for pipeline creation
+        VkShaderModuleCreateInfo moduleCreateInfo{};
+        moduleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+        moduleCreateInfo.codeSize = shaderSize;
+        moduleCreateInfo.pCode = (uint32_t *)shaderCode;
 
-            VkShaderModule shaderModule;
-            CheckResult(vkCreateShaderModule(device, &moduleCreateInfo, NULL, &shaderModule));
+        VkShaderModule shaderModule;
+        CheckResult(vkCreateShaderModule(device, &moduleCreateInfo, NULL, &shaderModule));
 
-            delete[] shaderCode;
-            return shaderModule;
-        } else {
-            return VK_NULL_HANDLE;
-        }
+        delete[] shaderCode;
+        return shaderModule;
+    } else {
+        OH_LOG_ERROR(LOG_APP, "Failed to open shader file %{public}s", filename.c_str());
+        return VK_NULL_HANDLE;
     }
 }
 

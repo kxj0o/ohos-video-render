@@ -205,56 +205,26 @@ void PluginRender::Release(std::string &id) {
     }
 }
 
-PluginRender *PluginRender::GetPluginRender(napi_env env, napi_callback_info info)
+PluginRender *PluginRender::GetPluginRender(std::string id)
 {
-    napi_value thisArg;
-    if (napi_get_cb_info(env, info, nullptr, nullptr, &thisArg, nullptr) != napi_ok) {
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginRender", "GetPluginRender: nap1_get_cb_info fail");
-        return nullptr;
-    }
-
-    // Get XCompoonent instance in the environment change
-    napi_value exportInstance;
-    if (napi_get_named_property(env, thisArg, OH_NATIVE_XCOMPONENT_OBJ, &exportInstance) != napi_ok) {
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginRender",
-                     "GetPluginRender: napi_get_named_property faiL");
-        return nullptr;
-    }
-
-    OH_NativeXComponent *nativeXComponent = nullptr;
-    if (napi_unwrap(env, exportInstance, reinterpret_cast<void **>(&nativeXComponent)) != napi_ok) {
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginRender", "GetPluginRender: napi_unwrap fail");
-        return nullptr;
-    }
-
-    // Get the ID of xCompoonent instance
-    char idStr[OH_XCOMPONENT_ID_LEN_MAX + 1] = {'\0'};
-    uint64_t idSize = OH_XCOMPONENT_ID_LEN_MAX + 1;
-    if (OH_NativeXComponent_GetXComponentId(nativeXComponent, idStr, &idSize) != OH_NATIVEXCOMPONENT_RESULT_SUCCESS) {
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "GetPluginRender",
-                     "GetPluginRender:Unable to get XComponent id");
-        return nullptr;
-    }
-    std::string id(idStr);
     PluginRender *render = PluginRender::GetInstance(id);
     return render;
 }
 
 napi_value PluginRender::StartPlayer(napi_env env, napi_callback_info info)
 {
-    PluginRender *render = GetPluginRender(env, info);
+    SampleInfo sampleInfo;
+    size_t argc = 3;
+    napi_value args[3] = {nullptr};
+    napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+    napi_get_value_int32(env, args[0], &sampleInfo.inputFd);
+    napi_get_value_int64(env, args[1], &sampleInfo.inputFileOffset);
+    napi_get_value_int64(env, args[2], &sampleInfo.inputFileSize);
+    std::string str = "vulkan";
+    PluginRender *render = GetPluginRender(str);
     if (render != nullptr) {
         if (render->renderThread_->GetNativeImageWindow() != nullptr) {
-            SampleInfo sampleInfo;
-            size_t argc = 3;
-            napi_value args[4] = {nullptr};
-            napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
-
-            napi_get_value_int32(env, args[0], &sampleInfo.inputFd);
-            napi_get_value_int64(env, args[1], &sampleInfo.inputFileOffset);
-            napi_get_value_int64(env, args[2], &sampleInfo.inputFileSize);
             sampleInfo.window = render->renderThread_->GetNativeImageWindow();
-
             int32_t ret = Player::GetInstance().Init(sampleInfo);
             if (ret != AVCODEC_SAMPLE_ERR_OK) {
                 return nullptr;

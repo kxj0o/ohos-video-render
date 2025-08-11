@@ -14,13 +14,6 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/render/include
 )
 
-find_library(
-    # Sets the name of the path variable.
-    vulkan-lib
-    # Specifies the name of the NDK library that you want CMake to locate.
-    vulkan
-)
-
 set(BASE_LIBRARY
     libace_napi.z.so libEGL.so libGLESv3.so libace_ndk.z.so libuv.so libhilog_ndk.z.so
     libnative_media_codecbase.so libnative_media_core.so libnative_media_vdec.so libnative_window.so
@@ -42,4 +35,4 @@ add_library(player SHARED
     render/src/EglRenderContext.cpp
 )
 
-target_link_libraries(player PUBLIC ${BASE_LIBRARY} ${vulkan-lib})
+target_link_libraries(player PUBLIC ${BASE_LIBRARY})

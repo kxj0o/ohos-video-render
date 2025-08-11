@@ -45,11 +45,7 @@ public:
     void operator=(RenderThread &&other) = delete;
 
     void PostTask(const RenderTask &task);
-
-    OHNativeWindow *GetNativeImageWindow() const {
-        std::lock_guard<std::mutex> lock(nativeImageSurfaceIdMutex_);
-        return nativeImageWindow_;
-    }
+    OHNativeWindow* GetNativeImageWindow();
 
 private:
     void Start();
@@ -90,6 +86,7 @@ private:
     OH_OnFrameAvailableListener nativeImageFrameAvailableListener_{};
     OH_NativeImage *nativeImage_ = nullptr;
     mutable std::mutex nativeImageSurfaceIdMutex_;
+    std::condition_variable nativeImageSurfaceIdCond_;
     uint64_t nativeImageSurfaceId_ = 0;
     OHNativeWindow *nativeImageWindow_ = nullptr;
     std::atomic<int> availableFrameCnt_{0};

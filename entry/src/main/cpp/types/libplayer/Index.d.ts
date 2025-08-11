@@ -16,6 +16,5 @@
 export const playNative: (
   inputFileFd: number,
   inputFileOffset: number,
-  inputFileSize: number,
-  cbFn: () => void
+  inputFileSize: number
 ) => void;

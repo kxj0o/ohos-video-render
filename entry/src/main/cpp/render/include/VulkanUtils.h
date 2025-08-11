@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,13 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#ifndef VULKAN_VULKANUTILS_H
-#define VULKAN_VULKANUTILS_H
-//Vulkan needs to be Loaded dynamically on ohos
-extern "C" {
-#include <vulkan/vulkan.h>
-}
+#ifndef VULKAN_UTILS_H
+#define VULKAN_UTILS_H
+// Vulkan needs to be loaded dynamically on ohos
+#include "vulkan/vulkan.h"
 
 // Function pointer prototypes
 extern PFN_vkCreateInstance vkCreateInstance;
@@ -143,13 +140,12 @@ extern PFN_vkAcquireNextImageKHR vkAcquireNextImageKHR;
 extern PFN_vkQueuePresentKHR vkQueuePresentKHR;
 extern PFN_vkGetMemoryNativeBufferOHOS vkGetMemoryNativeBufferOHOS;
 extern PFN_vkGetNativeBufferPropertiesOHOS vkGetNativeBufferPropertiesOHOS;
-
-namespace NativeXComponentSample{
+namespace vkExample {
 namespace utils {
     bool LoadVulkanLibrary();
     void LoadVulkanFunctions(VkInstance instance);
     void LoadVulkanFunctions(VkDevice device);
     void FreeVulkanLibrary();
 } // namespace utils
-} // namespace NativeXComponentSample
-#endif //VULKAN_VULKANUTILS_H
+} // namespace vkExample
+#endif // VULKAN_UTILS_H

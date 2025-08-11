@@ -50,7 +50,7 @@ public:
     static int32_t hasChangeColor_;
 
 private:
-    static PluginRender *GetPluginRender(napi_env env, napi_callback_info info);
+    static PluginRender *GetPluginRender(std::string id);
     OH_NativeXComponent_Callback renderCallback_;
     std::unique_ptr<RenderThread> renderThread_;
 };
