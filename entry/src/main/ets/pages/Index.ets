@@ -1,78 +1,49 @@
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import player from 'libplayer.so';
-import { resourceManager } from '@kit.LocalizationKit';
-import { BusinessError } from '@kit.BasicServicesKit';
-import { fileIo as fs } from '@kit.CoreFileKit';
-
-const DOMAIN = 0x0000;
-
-@Preview
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
-  private resourceManager: resourceManager.ResourceManager | undefined;
-
-  aboutToAppear(): void {
-    this.resourceManager = this.getUIContext().getHostContext()?.resourceManager;
-    let path = this.getUIContext().getHostContext()?.filesDir + '/rawfile';
-    if (!fs.accessSync(path)) {
-      fs.mkdirSync(path);
-    }
-    let buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/vert.spv');
-    let file = fs.openSync(path + '/vert.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-    if (buffer != null) {
-      fs.writeSync(file.fd, buffer.buffer);
-    }
-    buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/frag.spv');
-    file = fs.openSync(path + '/frag.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-    if (buffer != null) {
-      fs.writeSync(file.fd, buffer.buffer);
-    }
-  }
+  private pathStack: NavPathStack = new NavPathStack();
 
   build() {
-    Column() {
-      Column() {
-        Row() {
-          XComponent({
-            id: 'player',
-            type: XComponentType.SURFACE,
-            libraryname: 'player'
-          })
-            .height(200)
-            .width('100%')
-        }
-      }
-      .width('100%')
+    Navigation(this.pathStack) {
 
-      Blank()
-      Column() {
-        Button('播放')
-          .onClick(() => {
-            if (this.resourceManager) {
-              this.resourceManager.getRawFd('sample.mp4',
-                (error: BusinessError, value: resourceManager.RawFileDescriptor) => {
-                  if (error != null) {
-                    console.error(`callback getRawFd failed error code: ${error.code}, message: ${error.message}.`);
-                    return;
-                  }
-                  let fd = value.fd;
-                  let offset = value.offset;
-                  let size = value.length;
-                  console.log(`value fd:${fd},offset:${offset},size:${size}`)
+      Button('基于XComponent渲染视频')
+        .type(ButtonType.ROUNDED_RECTANGLE)
+        .controlSize(ControlSize.NORMAL)
+        .fontColor($r('sys.color.font_emphasize'))
+        .backgroundColor($r('sys.color.comp_background_tertiary'))
+        .fontWeight(FontWeight.Medium)
+        .align(Alignment.Center)
+        .width('100%')
+        .height(40)
+        .onClick(() => {
+          this.pathStack.pushPathByName('XComponentPlayer', null);
+        })
 
-                  player.playNative(fd, offset, size);
-                });
-            }
-          })
-          .size({
-            width: '100%',
-          })
-      }
-      .padding({ left: '16vp', right: '16vp', bottom: '16vp' })
-      .width('100%')
-      .justifyContent(FlexAlign.End)
+      Button('基于OpenGL渲染视频')
+        .type(ButtonType.ROUNDED_RECTANGLE)
+        .controlSize(ControlSize.NORMAL)
+        .fontColor($r('sys.color.font_emphasize'))
+        .backgroundColor($r('sys.color.comp_background_tertiary'))
+        .fontWeight(FontWeight.Medium)
+        .align(Alignment.Center)
+        .width('100%')
+        .height(40)
+        .onClick(() => {
+          this.pathStack.pushPathByName('OpenGLPlayer', null);
+        })
+
+      Button('基于Vulkan渲染视频')
+        .type(ButtonType.ROUNDED_RECTANGLE)
+        .controlSize(ControlSize.NORMAL)
+        .fontColor($r('sys.color.font_emphasize'))
+        .backgroundColor($r('sys.color.comp_background_tertiary'))
+        .fontWeight(FontWeight.Medium)
+        .align(Alignment.Center)
+        .width('100%')
+        .height(40)
+        .onClick(() => {
+          this.pathStack.pushPathByName('VulkanPlayer', null);
+        })
     }
     .height('100%')
     .width('100%')
