@@ -32,7 +32,6 @@ public:
 
     void SetNativeXComponent(std::string &id, OH_NativeXComponent *nativeXComponent);
     PluginRender *GetRender(std::string &id);
-    void Export(napi_env env, napi_value exports);
     OHNativeWindow *pluginWindow_;
 
 private:

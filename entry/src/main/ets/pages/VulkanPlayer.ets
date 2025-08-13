@@ -58,11 +58,7 @@ struct VulkanPlayer {
                       console.error(`callback getRawFd failed error code: ${error.code}, message: ${error.message}.`);
                       return;
                     }
-                    let fd = value.fd;
-                    let offset = value.offset;
-                    let size = value.length;
-                    console.log(`value fd:${fd},offset:${offset},size:${size}`)
-                    player.playNative(fd, offset, size);
+                    player.playNative(value.fd, value.offset, value.length);
                   });
               }
             })
@@ -70,7 +66,7 @@ struct VulkanPlayer {
               width: '100%',
             })
         }
-        .padding({ left: '16vp', right: '16vp', bottom: '16vp' })
+        .padding({ left: 16, right: 16, bottom: 16 })
         .width('100%')
         .justifyContent(FlexAlign.End)
       }

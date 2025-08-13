@@ -16,20 +16,52 @@
 #ifndef VULKAN_EGLRENDERCONTEXT_H
 #define VULKAN_EGLRENDERCONTEXT_H
 
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <GLES3/gl3.h>
+#include <GLES2/gl2ext.h>
+
 namespace NativeXComponentSample {
-class EglRenderContext{
+class EglRenderContext {
 public:
     EglRenderContext();
     ~EglRenderContext() noexcept;
-    
+
     // disallow copy and move
     EglRenderContext(const EglRenderContext &) = delete;
     EglRenderContext &operator=(const EglRenderContext &) = delete;
     void operator==(const EglRenderContext &) = delete;
-
     EglRenderContext(const EglRenderContext &&) = delete;
-    EglRenderContext &operator=(const EglRenderContext &&) = delete;
+    EglRenderContext &operator=(EglRenderContext &&) = delete;
     void operator==(const EglRenderContext &&) = delete;
+
+    bool Init();
+    bool IsEglContextReady() const
+    {
+        return eglContext_ != EGL_NO_CONTEXT;
+    }
+    
+    EGLSurface CreateEglSurface(EGLNativeWindowType surface, const EGLint *attribList = nullptr);
+    void DestroyEglSurface(EGLSurface surface);
+    void MakeCurrent(EGLSurface surface) const;
+    void SwapBuffers(EGLSurface surface) const;
+    bool SetPresentationTime(EGLSurface surface, EGLnsecsANDROID time);
+
+protected:
+    EGLDisplay eglDisplay_ = EGL_NO_DISPLAY;
+    EGLContext eglContext_ = EGL_NO_CONTEXT;
+    EGLConfig config_ = nullptr;
+
+    bool hasEglSurfacelessContext_ = false;
+    bool hasEglBufferAge_ = false;
+    bool hasEglPartialUpdate_ = false;
+    PFNEGLSETDAMAGEREGIONKHRPROC eglSetDamageRegionFunc_ = nullptr;
+    PFNEGLSWAPBUFFERSWITHDAMAGEKHRPROC eglSwapBuffersWithDamageFunc_ = nullptr;
+    PFNEGLCREATEIMAGEKHRPROC eglCreateImageFunc_ = nullptr;
+    PFNGLEGLIMAGETARGETTEXTURE2DOESPROC eglImageTargetTexture2DOESFunc_ = nullptr;
+
+private:
+    void SetupEglExtensions();
 };
 }
 

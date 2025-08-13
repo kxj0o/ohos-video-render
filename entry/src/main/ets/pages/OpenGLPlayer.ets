@@ -1,3 +1,7 @@
+import player from 'libplayer.so';
+import { resourceManager } from '@kit.LocalizationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+
 @Builder
 export function OpenGLBuilder() {
   OpenGLPlayer();
@@ -7,7 +11,42 @@ export function OpenGLBuilder() {
 struct OpenGLPlayer {
   build() {
     NavDestination() {
+      Column() {
+        Column() {
+          Row() {
+            XComponent({
+              id: 'player',
+              type: XComponentType.SURFACE,
+              libraryname: 'player'
+            })
+              .height(200)
+              .width('100%')
+          }
+        }
+        .width('100%')
 
+        Blank()
+        Column() {
+          Button('播放')
+            .onClick(() => {
+              this.getUIContext().getHostContext()?.resourceManager.getRawFd('sample.mp4',
+                (error: BusinessError, value: resourceManager.RawFileDescriptor) => {
+                  if (error != null) {
+                    return;
+                  }
+                  player.playNative(value.fd, value.offset, value.length);
+                });
+            })
+            .size({
+              width: '100%',
+            })
+        }
+        .padding({ left: 16, right: 16, bottom: 16 })
+        .width('100%')
+        .justifyContent(FlexAlign.End)
+      }
+      .height('100%')
+      .width('100%')
     }
   }
 }
