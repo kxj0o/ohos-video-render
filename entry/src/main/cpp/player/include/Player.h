@@ -46,7 +46,7 @@ public:
 
     int32_t Init(SampleInfo &sampleInfo);
     int32_t Start();
-
+    void Stop();
 private:
     void VideoDecInputThread();
     void VideoDecOutputThread();
@@ -62,7 +62,6 @@ private:
     std::mutex doneMutex;
     std::atomic<bool> isStarted_{false};
     std::atomic<bool> isReleased_{false};
-    std::atomic<bool> isVideoDone{true};
     std::unique_ptr<std::thread> videoDecInputThread_ = nullptr;
     std::unique_ptr<std::thread> videoDecOutputThread_ = nullptr;
     std::condition_variable doneCond_;

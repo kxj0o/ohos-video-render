@@ -19,7 +19,8 @@
 #include <ace/xcomponent/native_interface_xcomponent.h>
 #include <js_native_api.h>
 #include <unordered_map>
-#include "RenderThread.h"
+#include "OpenGLRenderThread.h"
+#include "VulkanRenderThread.h"
 
 namespace NativeXComponentSample {
 class PluginRender {
@@ -30,29 +31,25 @@ public:
     static PluginRender *GetInstance(std::string &id);
     static void Release(std::string &id);
     static napi_value StartPlayer(napi_env env, napi_callback_info info);
+    static napi_value StopPlayer(napi_env env, napi_callback_info info);
     
-    void Export(napi_env env, napi_value exports);
     void OnSurfaceChanged(OH_NativeXComponent *component, void *window);
     void OnTouchEvent(OH_NativeXComponent *component, void *window);
     void OnFocusEvent(OH_NativeXComponent *component, void *window);
     void OnBlurEvent(OH_NativeXComponent *conponent, void *window);
     void RegisterCallback(OH_NativeXComponent *nativeXComponent);
-
-    //@paran window -_NativeWindow created by XComponent
-    // @param width - Nativewindow width.
-    // @param height - NativeWindow height.
-    void UpdateNativeWindow(void *window, uint64_t width, uint64_t height);
-
+    OHNativeWindow *nativeWindow;
 public:
     static std::unordered_map<std::string, PluginRender *> instance_;
     std::string id_;
     static int32_t hasDraw_;
     static int32_t hasChangeColor_;
+    std::unique_ptr<OpenGLRenderThread> openGLRenderThread_;
+    std::unique_ptr<VulkanRenderThread> vulkanRenderThread_;
 
 private:
-    static PluginRender *GetPluginRender(std::string id);
+    static PluginRender *GetPluginRender(napi_env env, napi_callback_info info);
     OH_NativeXComponent_Callback renderCallback_;
-    std::unique_ptr<RenderThread> renderThread_;
 };
 } // namespace NativeXComponentSample
 #endif // VULKAN_PLUGINRENDER_H

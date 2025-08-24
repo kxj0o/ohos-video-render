@@ -42,6 +42,8 @@ static bool inline CheckResult(VkResult result)
 
 VulkanRenderer::VulkanRenderer() { vkExample::utils::LoadVulkanLibrary(); }
 
+VulkanRenderer::~VulkanRenderer() { }
+
 void VulkanRenderer::SetupWindow(NativeWindow *nativeWindow)
 {
     nativeWindow_ = nativeWindow;

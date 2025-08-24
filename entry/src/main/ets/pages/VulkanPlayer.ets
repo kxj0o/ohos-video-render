@@ -10,6 +10,10 @@ export function VulkanBuilder() {
 
 @Component
 struct VulkanPlayer {
+  aboutToDisappear(): void {
+    player.stopNative();
+  }
+
   @State message: string = 'Hello World';
   private resourceManager: resourceManager.ResourceManager | undefined;
 
@@ -37,7 +41,7 @@ struct VulkanPlayer {
         Column() {
           Row() {
             XComponent({
-              id: 'player',
+              id: 'Vulkan',
               type: XComponentType.SURFACE,
               libraryname: 'player'
             })
@@ -58,7 +62,7 @@ struct VulkanPlayer {
                       console.error(`callback getRawFd failed error code: ${error.code}, message: ${error.message}.`);
                       return;
                     }
-                    player.playNative(value.fd, value.offset, value.length);
+                    player.playNative(value.fd, value.offset, value.length, 'Vulkan');
                   });
               }
             })

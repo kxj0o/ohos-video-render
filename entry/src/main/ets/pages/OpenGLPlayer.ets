@@ -9,13 +9,17 @@ export function OpenGLBuilder() {
 
 @Component
 struct OpenGLPlayer {
+  aboutToDisappear(): void {
+    player.stopNative();
+  }
+
   build() {
     NavDestination() {
       Column() {
         Column() {
           Row() {
             XComponent({
-              id: 'player',
+              id: 'OpenGL',
               type: XComponentType.SURFACE,
               libraryname: 'player'
             })
@@ -34,7 +38,7 @@ struct OpenGLPlayer {
                   if (error != null) {
                     return;
                   }
-                  player.playNative(value.fd, value.offset, value.length);
+                  player.playNative(value.fd, value.offset, value.length, 'OpenGL');
                 });
             })
             .size({

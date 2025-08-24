@@ -22,18 +22,10 @@
 #include <GLES2/gl2ext.h>
 
 namespace NativeXComponentSample {
-class EglRenderContext {
+class OpenGLRender {
 public:
-    EglRenderContext();
-    ~EglRenderContext() noexcept;
-
-    // disallow copy and move
-    EglRenderContext(const EglRenderContext &) = delete;
-    EglRenderContext &operator=(const EglRenderContext &) = delete;
-    void operator==(const EglRenderContext &) = delete;
-    EglRenderContext(const EglRenderContext &&) = delete;
-    EglRenderContext &operator=(EglRenderContext &&) = delete;
-    void operator==(const EglRenderContext &&) = delete;
+    OpenGLRender();
+    ~OpenGLRender() noexcept;
 
     bool Init();
     bool IsEglContextReady() const

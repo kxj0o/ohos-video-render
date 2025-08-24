@@ -23,34 +23,27 @@
 #include <native_vsync/native_vsync.h>
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_ohos.h>
-#include "EglRenderContext.h"
 #include "VulkanRender.h"
 
 namespace NativeXComponentSample {
-using RenderTask = std::function<void(EglRenderContext &renderContext)>;
-class RenderThread {
+using VulkanRenderTask = std::function<void(VulkanRenderer &renderContext)>;
+class VulkanRenderThread {
 public:
-    RenderThread();
-    ~RenderThread() noexcept;
+    VulkanRenderThread();
+    ~VulkanRenderThread() noexcept;
 
     // @param window - NativeWindow created by XComponent
     // @param width - NativeWindow width.
     // @param height - NativeWindow height.
     void UpdateNativeWindow(void *window, uint64_t width, uint64_t height);
 
-    // disallow copy and move
-    RenderThread(const RenderThread &other) = delete;
-    void operator=(const RenderThread &other) = delete;
-    RenderThread(RenderThread &&other) = delete;
-    void operator=(RenderThread &&other) = delete;
-
-    void PostTask(const RenderTask &task);
+    void PostTask(const VulkanRenderTask &task);
     OHNativeWindow* GetNativeImageWindow();
 
 private:
     void Start();
     void ThreadMainLoop();
-    
+
     std::atomic<bool> running_{false};
     std::thread thread_;
     std::thread::id threadId_;
@@ -65,18 +58,17 @@ private:
     std::condition_variable wakeUpCond_;
     bool wakeup_ = false;
     mutable std::mutex taskMutex_;
-    std::vector<RenderTask> tasks_ ;
+    std::vector<VulkanRenderTask> tasks_ ;
 
     // RenderContext initialization and cleaning
     bool InitRenderContext();
     void DestroyRenderContext();
-    std::unique_ptr<EglRenderContext> renderContext_;
     std::unique_ptr<VulkanRenderer> vulkanRenderContext_;
 
-    // Creating and cleaning resources in Yiran thread
+    // Creating and cleaning resources in thread
     bool CreateGLResources();
     void CleanGLResources();
-    
+
     OHNativeWindow *nativeWindow_ = nullptr;
     
     bool CreateNativeImage();
@@ -94,5 +86,5 @@ private:
     float matrix_[16];
     OHNativeWindowBuffer *lastInBuffer_ = nullptr;
 };
-} // namespace NativeXComponentSample
+} 
 #endif //VULKAN_RENDERTHREAD_H

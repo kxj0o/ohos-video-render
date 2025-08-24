@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "EglRenderContext.h"
+#include "OpenGLRender.h"
 #include <cstring>
 #include <hilog/log.h>
 
@@ -83,9 +83,9 @@ static EGLDisplay GetPlatformEglDisplay(
     return eglGetDisplay((EGLNativeDisplayType)native_display);
 }
 
-EglRenderContext::EglRenderContext() {}
+OpenGLRender::OpenGLRender() {}
 
-EglRenderContext::~EglRenderContext() noexcept
+OpenGLRender::~OpenGLRender() noexcept
 {
     if (eglDisplay_ == EGL_NO_DISPLAY) {
         return;
@@ -100,7 +100,7 @@ EglRenderContext::~EglRenderContext() noexcept
     eglContext_ = EGL_NO_CONTEXT;
 }
 
-bool EglRenderContext::Init()
+bool OpenGLRender::Init()
 {
     if (IsEglContextReady()) {
         return true;
@@ -159,7 +159,7 @@ bool EglRenderContext::Init()
     return true;
 }
 
-void EglRenderContext::SetupEglExtensions()
+void OpenGLRender::SetupEglExtensions()
 {
     const char *extensions = eglQueryString(eglDisplay_, EGL_EXTENSIONS);
     if (extensions == nullptr) {
@@ -185,7 +185,7 @@ void EglRenderContext::SetupEglExtensions()
         reinterpret_cast<PFNGLEGLIMAGETARGETTEXTURE2DOESPROC>(eglGetProcAddress("glEGLImageTargetTexture2DOES"));
 }
 
-void EglRenderContext::MakeCurrent(EGLSurface surface) const
+void OpenGLRender::MakeCurrent(EGLSurface surface) const
 {
     EGLSurface currSurface = surface;
     if (!eglMakeCurrent(eglDisplay_, currSurface, currSurface, eglContext_)) {
@@ -198,7 +198,7 @@ void EglRenderContext::MakeCurrent(EGLSurface surface) const
     }
 }
 
-void EglRenderContext::SwapBuffers(EGLSurface surface) const
+void OpenGLRender::SwapBuffers(EGLSurface surface) const
 {
     EGLBoolean ret = eglSwapBuffers(eglDisplay_, surface);
     if (ret == EGL_FALSE) {
@@ -211,7 +211,7 @@ void EglRenderContext::SwapBuffers(EGLSurface surface) const
     }
 }
 
-void EglRenderContext::DestroyEglSurface(EGLSurface surface)
+void OpenGLRender::DestroyEglSurface(EGLSurface surface)
 {
     if (!eglDestroySurface(eglDisplay_, surface)) {
         EGLint surfaceId = -1;
@@ -223,7 +223,7 @@ void EglRenderContext::DestroyEglSurface(EGLSurface surface)
     }
 }
 
-EGLSurface EglRenderContext::CreateEglSurface(EGLNativeWindowType eglNativeWindow, const EGLint *attribList)
+EGLSurface OpenGLRender::CreateEglSurface(EGLNativeWindowType eglNativeWindow, const EGLint *attribList)
 {
     if (!IsEglContextReady()) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "EglRenderContext",
@@ -244,7 +244,7 @@ EGLSurface EglRenderContext::CreateEglSurface(EGLNativeWindowType eglNativeWindo
     return surface;
 }
 
-bool EglRenderContext::SetPresentationTime([[maybe_unused]]EGLSurface surface, [[maybe_unused]]EGLnsecsANDROID time)
+bool OpenGLRender::SetPresentationTime([[maybe_unused]]EGLSurface surface, [[maybe_unused]]EGLnsecsANDROID time)
 {
 //    EGLSurface currSurface = surface;
     EGLBoolean ret = 0;  //eglPresentationTimeANDROID(eglDisplay_, currSurface, time);

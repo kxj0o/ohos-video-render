@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "VulkanRenderThread.h"
 #include <array>
 #include <hilog/log.h>
 #include <iostream>
@@ -21,22 +22,20 @@
 #include <native_buffer/native_buffer.h>
 #include "VulkanRender.h"
 #include "VulkanUtils.h"
-#include "RenderThread.h"
-#include "EglRenderContext.h"
 
 namespace NativeXComponentSample {
 const unsigned int LOG_PRINT_DOMAIN = 0XFF00;
 
-constexpr char DEMO_NAME[] = "NativeImageDemo";
+constexpr char DEMO_NAME[] = "NativeImage";
 
-RenderThread::RenderThread()
+VulkanRenderThread::VulkanRenderThread()
 {
     Start();
 }
 
-RenderThread::~RenderThread() noexcept
+VulkanRenderThread::~VulkanRenderThread() noexcept
 {
-    PostTask([this](EglRenderContext &renderContext)
+    PostTask([this](VulkanRenderer &renderContext)
     {
         CleanGLResources();
         DestroyNativeImage();
@@ -44,39 +43,39 @@ RenderThread::~RenderThread() noexcept
         DestroyNativeVsync();
         DestroyRenderContext();
     });
-    
+
     running_ = false;
     if(thread_.joinable()) {
         thread_.join();
     }
 }
 
-bool RenderThread::InitRenderContext()
+bool VulkanRenderThread::InitRenderContext()
 {
 //    renderContext_ = std::make_unique<EglRenderContext>();
-    vulkanRenderContext_ = std::make_unique<VulkanRenderer>();
+    vulkanRenderContext_ = std::make_unique<NativeXComponentSample::VulkanRenderer>();
 //    return renderContext_->Init();
     return true;
 }
 
-void RenderThread::DestroyRenderContext()
+void VulkanRenderThread::DestroyRenderContext()
 { 
 //    renderContext_.reset();
 }
 
-void RenderThread::CleanGLResources() 
+void VulkanRenderThread::CleanGLResources() 
 {
 //    glDeleteVertexArrays(1, &vertexArrayObject_);
 //    glDeleteBuffers(1, &vertexBufferObject_);
 //    shaderProgram_.reset();
 }
 
-bool RenderThread::CreateGLResources()
+bool VulkanRenderThread::CreateGLResources()
 {
     return true;
 }
 
-OHNativeWindow *RenderThread::GetNativeImageWindow() {
+OHNativeWindow *VulkanRenderThread::GetNativeImageWindow() {
     if (nativeImageWindow_ != nullptr) {
         return nativeImageWindow_;
     }
@@ -87,29 +86,25 @@ OHNativeWindow *RenderThread::GetNativeImageWindow() {
     return nativeImageWindow_;
 }
 
-void RenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t height)
+void VulkanRenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t height)
 {
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "RenderThread", "UpdateNativeWindow.");
     auto nativeWindow = reinterpret_cast<OHNativeWindow *>(window);
-    PostTask([this,nativeWindow,width,height](EglRenderContext &renderContext){
-        if (nativeWindow_ != nativeWindow) {
-            if (nativeWindow_ != nullptr) {
-                (void)OH_NativeWindow_NativeObjectUnreference(nativeWindow_);
-            }
-            nativeWindow_ = nativeWindow;
-            if (nativeWindow_ != nullptr) {
-                (void)OH_NativeWindow_NativeObjectReference(nativeWindow_);
-            }
-        }
+    if (nativeWindow_ != nativeWindow) {
         if (nativeWindow_ != nullptr) {
-            (void)OH_NativeWindow_NativeWindowHandleOpt(nativeWindow_, SET_BUFFER_GEOMETRY, static_cast<int>(width),
-                                                        static_cast<int>(height));
-            vulkanRenderContext_->SetupWindow(nativeWindow_);
+            (void)OH_NativeWindow_NativeObjectUnreference(nativeWindow_);
         }
-    });
+        nativeWindow_ = nativeWindow;
+        if (nativeWindow_ != nullptr) {
+            (void)OH_NativeWindow_NativeObjectReference(nativeWindow_);
+        }
+    }
+    if (nativeWindow_ != nullptr) {
+        vulkanRenderContext_->SetupWindow(nativeWindow_);
+    }
 }
 
-void RenderThread::Start()
+void VulkanRenderThread::Start()
 {
     if(running_){
         return;
@@ -128,10 +123,10 @@ void RenderThread::Start()
     });
 }
 
-void RenderThread::OnVsync(long long timestamp, void *data)
+void VulkanRenderThread::OnVsync(long long timestamp, void *data)
 {
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "RenderThread", "OnVsync %{public}llu", timestamp);
-    auto renderThread = reinterpret_cast<RenderThread *>(data);
+    auto renderThread = reinterpret_cast<VulkanRenderThread *>(data);
     if (renderThread == nullptr) {
         return;
     }
@@ -140,18 +135,18 @@ void RenderThread::OnVsync(long long timestamp, void *data)
     renderThread->wakeUpCond_.notify_one();
 }
 
-bool RenderThread::InitNativeVsync()
+bool VulkanRenderThread::InitNativeVsync()
 {
     nativeVsync_ = OH_NativeVSync_Create(DEMO_NAME, strlen(DEMO_NAME));
     if (nativeVsync_ == nullptr) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "Create NativeVSync failed.");
         return false;
     }
-    (void)OH_NativeVSync_RequestFrame(nativeVsync_, &RenderThread::OnVsync, this);
+    (void)OH_NativeVSync_RequestFrame(nativeVsync_, &VulkanRenderThread::OnVsync, this);
     return true;
 }
 
-void RenderThread::DestroyNativeVsync()
+void VulkanRenderThread::DestroyNativeVsync()
 {
     if (nativeVsync_ != nullptr) {
         OH_NativeVSync_Destroy(nativeVsync_);
@@ -159,10 +154,10 @@ void RenderThread::DestroyNativeVsync()
     }
 }
 
-void RenderThread::OnNativeImageFrameAvailable(void *data)
+void VulkanRenderThread::OnNativeImageFrameAvailable(void *data)
 {
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "yefei OnNativeImageFrameAvailable.");
-    auto renderThread = reinterpret_cast<RenderThread *>(data);
+    auto renderThread = reinterpret_cast<VulkanRenderThread *>(data);
     if (renderThread == nullptr) {
         return;
     }
@@ -170,7 +165,7 @@ void RenderThread::OnNativeImageFrameAvailable(void *data)
     renderThread->wakeUpCond_.notify_one();
 }
 
-bool RenderThread::CreateNativeImage()
+bool VulkanRenderThread::CreateNativeImage()
 {
     nativeImage_ = OH_NativeImage_Create(-1, GL_TEXTURE_EXTERNAL_OES);
     if (nativeImage_ == nullptr) {
@@ -190,7 +185,7 @@ bool RenderThread::CreateNativeImage()
     }
 
     nativeImageFrameAvailableListener_.context = this;
-    nativeImageFrameAvailableListener_.onFrameAvailable = &RenderThread::OnNativeImageFrameAvailable;
+    nativeImageFrameAvailableListener_.onFrameAvailable = &VulkanRenderThread::OnNativeImageFrameAvailable;
     ret = OH_NativeImage_SetOnFrameAvailableListener(nativeImage_, nativeImageFrameAvailableListener_);
     if (ret != 0) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread",
@@ -200,7 +195,7 @@ bool RenderThread::CreateNativeImage()
     return true;
 }
 
-void RenderThread::DestroyNativeImage()
+void VulkanRenderThread::DestroyNativeImage()
 {
 //    if (nativeImageTexId_ != 0U) {
 //        glDeleteTextures(1, &nativeImageTexId_);
@@ -213,7 +208,7 @@ void RenderThread::DestroyNativeImage()
     }
 }
 
-void RenderThread::ThreadMainLoop()
+void VulkanRenderThread::ThreadMainLoop()
 {
     threadId_ = std::this_thread::get_id();
     if (!InitRenderContext()) {
@@ -232,29 +227,28 @@ void RenderThread::ThreadMainLoop()
             wakeUpCond_.wait(Lock, [this]() { return wakeup_ || vSyncCnt_ > 0 || availableFrameCnt_ > 0; });
             wakeup_ = false;
             vSyncCnt_--;
-            (void)OH_NativeVSync_RequestFrame(nativeVsync_, &RenderThread::OnVsync, this);
+            (void)OH_NativeVSync_RequestFrame(nativeVsync_, &VulkanRenderThread::OnVsync, this);
         }
 
-        std::vector<RenderTask> tasks;
+        std::vector<VulkanRenderTask> tasks;
         {
             std::lock_guard<std::mutex> lock(taskMutex_);
             tasks.swap(tasks_);
         }
         for (const auto &task : tasks) {
-            task(*renderContext_);
+            task(*vulkanRenderContext_);
         }
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "avaiLabLeFrameCnt is %{pubLic}d.",
                      availableFrameCnt_.load());
         if (availableFrameCnt_ <= 0) {
             continue;
         }
-        
         DrawImage();
         availableFrameCnt_--;
     }
 }
 
-void RenderThread::PostTask(const RenderTask &task)
+void VulkanRenderThread::PostTask(const VulkanRenderTask &task)
 {
     if (!running_) {
         OH_LOG_Print(LOG_APP, LOG_WARN, LOG_PRINT_DOMAIN, "RenderThread",
@@ -272,7 +266,7 @@ void RenderThread::PostTask(const RenderTask &task)
     }
 }
 
-void RenderThread::DrawImage()
+void VulkanRenderThread::DrawImage()
 {
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "DrawImage.");
     int ret;

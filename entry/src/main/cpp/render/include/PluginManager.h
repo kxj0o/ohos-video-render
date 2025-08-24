@@ -17,8 +17,6 @@
 #define VULKAN_PLUGINMANAGER_H
 
 #include <ace/xcomponent/native_interface_xcomponent.h>
-#include <js_native_api.h>
-#include <js_native_api_types.h>
 #include <string>
 #include <unordered_map>
 #include "PluginRender.h"
@@ -31,8 +29,8 @@ public:
     static PluginManager *GetInstance() { return &PluginManager::pluginManager_; }
 
     void SetNativeXComponent(std::string &id, OH_NativeXComponent *nativeXComponent);
+    void RenderConfig(napi_env env, napi_value exports);
     PluginRender *GetRender(std::string &id);
-    OHNativeWindow *pluginWindow_;
 
 private:
     static PluginManager pluginManager_;

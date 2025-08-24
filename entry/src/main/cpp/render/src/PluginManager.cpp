@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include <ace/xcomponent/native_interface_xcomponent.h>
 #include <cstdint>
 #include <hilog/log.h>
 #include <string>
@@ -26,53 +25,42 @@ namespace NativeXComponentSample {
 constexpr uint32_t LOG_PRINT_DOMAIN = 0xFF00;
 PluginManager PluginManager::pluginManager_;
 
-PluginManager::~PluginManager()
-{
-    OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "Callback", "~PluginManager");
-    for (auto iter = nativeXComponentMap_.begin(); iter != nativeXComponentMap_.end(); ++iter) {
-        if (iter->second != nullptr) {
-            delete iter->second;
-            iter->second = nullptr;
-        }
-    }
-    nativeXComponentMap_.clear();
+PluginManager::~PluginManager() { }
 
-    for (auto iter = pluginRenderMap_.begin(); iter != pluginRenderMap_.end(); ++iter) {
-        if (iter->second != nullptr) {
-            delete iter->second;
-            iter->second = nullptr;
-        }
-    }
-    pluginRenderMap_.clear();
-}
-
-void PluginManager::SetNativeXComponent(std::string &id, OH_NativeXComponent *nativeXComponent)
+void PluginManager::RenderConfig(napi_env env, napi_value exports)
 {
-    if (nativeXComponent == nullptr) {
+    OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "PluginManager", "Export");
+    if ((env == nullptr) || (exports == nullptr)) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "Export: env or exports is null");
         return;
     }
 
-    if (nativeXComponentMap_.find(id) == nativeXComponentMap_.end()) {
-        nativeXComponentMap_[id] = nativeXComponent;
+    napi_value exportInstance = nullptr;
+    if (napi_get_named_property(env, exports, OH_NATIVE_XCOMPONENT_OBJ, &exportInstance) != napi_ok) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "Export: napi_get_named_property fail");
         return;
     }
 
-    if (nativeXComponentMap_[id] != nativeXComponent) {
-        OH_NativeXComponent *tmp = nativeXComponentMap_[id];
-        delete tmp;
-        tmp = nullptr;
-        nativeXComponentMap_[id] = nativeXComponent;
+    OH_NativeXComponent *nativeXComponent = nullptr;
+    if (napi_unwrap(env, exportInstance, reinterpret_cast<void **>(&nativeXComponent)) != napi_ok) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "Export: napi_unwrap fail");
+        return;
     }
-}
 
-PluginRender *PluginManager::GetRender(std::string &id)
-{
-    if (pluginRenderMap_.find(id) == pluginRenderMap_.end()) {
+    char idStr[OH_XCOMPONENT_ID_LEN_MAX + 1] = { '\0' };
+    uint64_t idSize = OH_XCOMPONENT_ID_LEN_MAX + 1;
+    if (OH_NativeXComponent_GetXComponentId(nativeXComponent, idStr, &idSize) != OH_NATIVEXCOMPONENT_RESULT_SUCCESS) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager",
+                     "Export: OH_NativeXComponent_GetXComponentId fail");
+        return;
+    }
+
+    std::string id(idStr);
+    auto context = PluginManager::GetInstance();
+    if ((context != nullptr) && (nativeXComponent != nullptr)) {
         PluginRender *instance = PluginRender::GetInstance(id);
-        pluginRenderMap_[id] = instance;
-        return instance;
+        instance->RegisterCallback(nativeXComponent);
+        
     }
-
-    return pluginRenderMap_[id];
 }
 } // namespace NativeXComponentSample

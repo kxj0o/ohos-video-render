@@ -119,6 +119,14 @@ int32_t Player::Start() {
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
+void Player::Stop()
+{
+    if (!isStarted_) {
+        return;
+    }
+    StartRelease();
+}
+
 void Player::StartRelease() {
     OH_LOG_INFO(LOG_APP, "start release");
     std::unique_lock<std::mutex> lock(doneMutex);
@@ -206,7 +214,6 @@ void Player::VideoDecInputThread() {
 }
 
 void Player::VideoDecOutputThread() {
-    isVideoDone = false;
     sampleInfo_.frameInterval = MICROSECOND / sampleInfo_.frameRate;
     while (true) {
         thread_local auto lastPushTime = std::chrono::system_clock::now();
@@ -247,7 +254,6 @@ void Player::VideoDecOutputThread() {
         std::this_thread::sleep_until(lastPushTime + std::chrono::microseconds(sampleInfo_.frameInterval));
         lastPushTime = std::chrono::system_clock::now();
     }
-    isVideoDone = true;
     StartRelease();
 }
 

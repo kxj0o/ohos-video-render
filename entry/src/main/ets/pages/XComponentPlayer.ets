@@ -9,13 +9,18 @@ export function XComponentBuilder() {
 
 @Component
 struct XComponentPlayer {
+  pathStack: NavPathStack = new NavPathStack();
+  aboutToDisappear(): void {
+    // player.stopNative();
+  }
+
   build() {
     NavDestination() {
       Column() {
         Column() {
           Row() {
             XComponent({
-              id: 'player',
+              id: 'XComponent',
               type: XComponentType.SURFACE,
               libraryname: 'player'
             })
@@ -34,7 +39,7 @@ struct XComponentPlayer {
                   if (error != null) {
                     return;
                   }
-                  player.playNative(value.fd, value.offset, value.length);
+                  player.playNative(value.fd, value.offset, value.length, 'XComponent');
                 });
             })
             .size({
@@ -48,5 +53,8 @@ struct XComponentPlayer {
       .height('100%')
       .width('100%')
     }
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack;
+    })
   }
 }
