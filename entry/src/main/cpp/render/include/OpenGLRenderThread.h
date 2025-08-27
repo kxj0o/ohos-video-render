@@ -23,7 +23,6 @@
 #include <native_vsync/native_vsync.h>
 #include "OpenGLRender.h"
 #include "ShaderProgram.h"
-#include "SampleBitMap.h"
 
 namespace NativeXComponentSample {
 using RenderTask = std::function<void(OpenGLRender &renderContext)>;
@@ -92,8 +91,7 @@ private:
     bool CreateNativeImage();
     void DestroyNativeImage();
     void DrawImage();
-    void DrawPreviewImage();
-    void DrawEncoderImage();
+    void DrawVideoImage();
     static void OnNativeImageFrameAvailable(void *data);
     OH_OnFrameAvailableListener nativeImageFrameAvailableListener_{};
     OH_NativeImage *nativeImage_ = nullptr;
@@ -114,12 +112,6 @@ private:
     bool isCameraRotated_ = false;
     std::atomic<bool> isTranscoding { false };
     float matrix_[16];
-    
-    void* CreateTextImage(int32_t width, int32_t height);
-    void CreateTextTexture(int32_t width, int32_t height);
-    void DeleteTextTexture(void);
-    std::unique_ptr<SampleBitMap> textImage_;
-    GLuint textTexId_ = 9999U;
     
     bool videoStatus = true;
 };

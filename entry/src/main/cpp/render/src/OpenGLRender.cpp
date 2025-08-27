@@ -243,14 +243,5 @@ EGLSurface OpenGLRender::CreateEglSurface(EGLNativeWindowType eglNativeWindow, c
 
     return surface;
 }
-
-bool OpenGLRender::SetPresentationTime([[maybe_unused]]EGLSurface surface, [[maybe_unused]]EGLnsecsANDROID time)
-{
-//    EGLSurface currSurface = surface;
-    EGLBoolean ret = 0;  //eglPresentationTimeANDROID(eglDisplay_, currSurface, time);
-    OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "EglRenderContext",
-                 "EglRenderContext::eglPresentationTimeANDROID ret : %{public}d", ret);
-    return ret;
-}
 }
 

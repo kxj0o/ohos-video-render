@@ -37,7 +37,6 @@ public:
     void DestroyEglSurface(EGLSurface surface);
     void MakeCurrent(EGLSurface surface) const;
     void SwapBuffers(EGLSurface surface) const;
-    bool SetPresentationTime(EGLSurface surface, EGLnsecsANDROID time);
 
 protected:
     EGLDisplay eglDisplay_ = EGL_NO_DISPLAY;

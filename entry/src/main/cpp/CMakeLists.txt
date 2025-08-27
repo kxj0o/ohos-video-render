@@ -10,7 +10,6 @@ ADD_DEFINITIONS(-DVK_NO_PROTOTYPES=1)
 
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/player/include
-                    ${NATIVERENDER_ROOT_PATH}/drawing/include
                     ${NATIVERENDER_ROOT_PATH}/capbilities/include
                     ${NATIVERENDER_ROOT_PATH}/render/include
 )
@@ -20,7 +19,6 @@ set(BASE_LIBRARY
     libnative_media_codecbase.so libnative_media_core.so libnative_media_vdec.so libnative_window.so
     libnative_media_venc.so libnative_media_acodec.so libnative_media_avdemuxer.so libnative_media_avsource.so
     libnative_media_avmuxer.so libohaudio.so libnative_vsync.so  libnative_image.so libnative_buffer.so
-    libnative_drawing.so
 )
 
 add_library(player SHARED
@@ -34,7 +32,6 @@ add_library(player SHARED
     render/src/OpenGLRender.cpp
     render/src/ShaderProgram.cpp
     render/src/OpenGLRenderThread.cpp
-    drawing/src/SampleBitMap.cpp
 )
 
 target_link_libraries(player PUBLIC ${BASE_LIBRARY})

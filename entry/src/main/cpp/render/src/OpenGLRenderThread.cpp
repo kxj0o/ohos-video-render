@@ -41,19 +41,10 @@ std::string fragmentShader = R"delimiter(
 precision highp float;
 varying vec2 vTexCoord;
 uniform samplerExternalOES texture;
-uniform sampler2D textTexture;
 
 void main()
 {
-    vec2 uv = vTexCoord.xy;
-    uv.y = vTexCoord.x;
-    uv.x = 1.0 - vTexCoord.y;
-    vec4 image = texture2D(texture, vTexCoord);
-    vec4 text = texture2D(textTexture, uv);
-    float r = text.r + (1.0 - text.a) * image.r;
-    float g = text.r + (1.0 - text.a) * image.g;
-    float b = text.r + (1.0 - text.a) * image.b;
-    gl_FragColor = vec4(r, g, b, 1.0);
+    gl_FragColor = texture2D(texture, vTexCoord).rgba;
 }
 )delimiter";
 
@@ -125,8 +116,6 @@ void OpenGLRenderThread::CleanGLResources()
     glDeleteVertexArrays(1, &vertexArrayObject_);
     glDeleteBuffers(1, &vertexBufferObject_);
     shaderProgram_.reset();
-
-    DeleteTextTexture();
 }
 
 bool OpenGLRenderThread::CreateGLResources()
@@ -212,43 +201,6 @@ void OpenGLRenderThread::DeleteEncoderSurface(void)
     }
 }
 
-void* OpenGLRenderThread::CreateTextImage(int32_t width, int32_t height)
-{
-    textImage_ = std::make_unique<SampleBitMap>();
-    textImage_->SetWidth(width);
-    textImage_->SetHeight(height);
-    textImage_->Create();
-    textImage_->DrawText();
-    return textImage_->GetText();
-}
-
-void OpenGLRenderThread::CreateTextTexture(int32_t width, int32_t height)
-{
-    if (textTexId_ == 9999) {
-        glGenTextures(1, &textTexId_);
-        glBindTexture(GL_TEXTURE_2D, textTexId_);
-        // set the texture wrapping parameters
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        // set texture filtering parameters
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    }
-    
-    glBindTexture(GL_TEXTURE_2D, textTexId_);
-     void *data = CreateTextImage(width, height);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    glBindTexture(GL_TEXTURE_2D, 0);
-}
-
-void OpenGLRenderThread::DeleteTextTexture(void)
-{
-    if (textTexId_ != 0U) {
-        glDeleteTextures(1, &textTexId_);
-        textTexId_ = 0U;
-    }
-    textImage_.reset();
-}
 
 void OpenGLRenderThread::Start()
 {
@@ -531,14 +483,10 @@ void OpenGLRenderThread::DrawImage()
         ComputeTransformByMatrix(transformTmp, matrix_);
     }
 
-    DrawPreviewImage();
-
-    if (encoderSurface_ != EGL_NO_SURFACE) {
-        DrawEncoderImage();
-    }
+    DrawVideoImage();
 }
 
-void OpenGLRenderThread::DrawPreviewImage()
+void OpenGLRenderThread::DrawVideoImage()
 {
     renderContext_->MakeCurrent(eglSurface_);
 
@@ -555,16 +503,7 @@ void OpenGLRenderThread::DrawPreviewImage()
     shaderProgram_->SetInt("texture", 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_EXTERNAL_OES, nativeImageTexId_);
-    if (isTranscoding) {
-        int32_t transformTmp = 1;
-        ComputeTransformByMatrix(transformTmp, matrix_);
-    }
     shaderProgram_->SetMatrix4v("matTransform", matrix_, 16, false);
-    
-    CreateTextTexture(viewWidth, viewHeight);
-    shaderProgram_->SetInt("textTexture", 1);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, textTexId_);
 
     glBindVertexArray(vertexArrayObject_);
     glEnable(GL_DEPTH_TEST);
@@ -572,37 +511,4 @@ void OpenGLRenderThread::DrawPreviewImage()
 
     renderContext_->SwapBuffers(eglSurface_);
 }
-
-void OpenGLRenderThread::DrawEncoderImage()
-{
-    renderContext_->MakeCurrent(encoderSurface_);
-
-    int64_t timestamp = OH_NativeImage_GetTimestamp(nativeImage_);
-    OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "OpenGLRenderThread", "OH_NativeImage_GetTimestamp: %{public}ld",
-                 timestamp);
-
-    renderContext_->SetPresentationTime(encoderSurface_, static_cast<EGLnsecsANDROID>(timestamp));
-
-    glViewport(0, 0, encoderWidth_, encoderHeight_);
-
-    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    shaderProgram_->Use();
-    shaderProgram_->SetInt("texture", 0);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_EXTERNAL_OES, nativeImageTexId_);
-    shaderProgram_->SetMatrix4v("matTransform", matrix_, 16, false);
-
-    CreateTextTexture(encoderWidth_, encoderHeight_);
-    shaderProgram_->SetInt("textTexture", 1);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, textTexId_);
-
-    glBindVertexArray(vertexArrayObject_);
-    glEnable(GL_DEPTH_TEST);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, Detail::indices);
-    renderContext_->SwapBuffers(encoderSurface_);
-}
-
 }  // namespace NativeXComponentSample
