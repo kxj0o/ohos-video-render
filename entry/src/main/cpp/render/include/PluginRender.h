@@ -20,7 +20,6 @@
 #include <js_native_api.h>
 #include <unordered_map>
 #include "OpenGLRenderThread.h"
-#include "VulkanRenderThread.h"
 
 namespace NativeXComponentSample {
 class PluginRender {
@@ -45,7 +44,6 @@ public:
     static int32_t hasDraw_;
     static int32_t hasChangeColor_;
     std::unique_ptr<OpenGLRenderThread> openGLRenderThread_;
-    std::unique_ptr<VulkanRenderThread> vulkanRenderThread_;
 
 private:
     static PluginRender *GetPluginRender(napi_env env, napi_callback_info info);

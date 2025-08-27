@@ -11,7 +11,7 @@ export function XComponentBuilder() {
 struct XComponentPlayer {
   pathStack: NavPathStack = new NavPathStack();
   aboutToDisappear(): void {
-    // player.stopNative();
+    player.stopNative();
   }
 
   build() {
@@ -32,7 +32,7 @@ struct XComponentPlayer {
 
         Blank()
         Column() {
-          Button('播放')
+          Button($r('app.string.play'))
             .onClick(() => {
               this.getUIContext().getHostContext()?.resourceManager.getRawFd('sample.mp4',
                 (error: BusinessError, value: resourceManager.RawFileDescriptor) => {
@@ -53,6 +53,7 @@ struct XComponentPlayer {
       .height('100%')
       .width('100%')
     }
+    .title($r('app.string.xcomponent_title'))
     .onReady((context: NavDestinationContext) => {
       this.pathStack = context.pathStack;
     })

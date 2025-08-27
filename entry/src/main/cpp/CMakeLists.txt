@@ -31,9 +31,6 @@ add_library(player SHARED
     capbilities/src/SampleCallback.cpp
     render/src/PluginManager.cpp
     render/src/PluginRender.cpp
-    render/src/VulkanRenderThread.cpp
-    render/src/VulkanRender.cpp
-    render/src/VulkanUtils.cpp
     render/src/OpenGLRender.cpp
     render/src/ShaderProgram.cpp
     render/src/OpenGLRenderThread.cpp

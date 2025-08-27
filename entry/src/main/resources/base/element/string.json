@@ -6,11 +6,27 @@
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "VideoRender"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "VideoRender"
+    },
+    {
+      "name": "title",
+      "value": "Video Render"
+    },
+    {
+      "name": "xcomponent_title",
+      "value": "Video Render Based On XComponent"
+    },
+    {
+      "name": "opengl_title",
+      "value": "Video Render Based On OpenGL"
+    },
+    {
+      "name": "play",
+      "value": "Play"
     }
   ]
 }

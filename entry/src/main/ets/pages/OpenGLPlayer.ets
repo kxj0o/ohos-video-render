@@ -31,7 +31,7 @@ struct OpenGLPlayer {
 
         Blank()
         Column() {
-          Button('播放')
+          Button($r('app.string.play'))
             .onClick(() => {
               this.getUIContext().getHostContext()?.resourceManager.getRawFd('sample.mp4',
                 (error: BusinessError, value: resourceManager.RawFileDescriptor) => {
@@ -52,5 +52,6 @@ struct OpenGLPlayer {
       .height('100%')
       .width('100%')
     }
+    .title($r('app.string.opengl_title'))
   }
 }
