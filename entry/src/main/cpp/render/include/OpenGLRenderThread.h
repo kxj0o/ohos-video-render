@@ -112,8 +112,6 @@ private:
     bool isCameraRotated_ = false;
     std::atomic<bool> isTranscoding { false };
     float matrix_[16];
-    
-    bool videoStatus = true;
 };
 }  // namespace NativeXComponentSample
 #endif  // NATIVEIMAGEDEMO_RENDER_THREAD_H

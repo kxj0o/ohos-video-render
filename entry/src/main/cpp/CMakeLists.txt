@@ -12,6 +12,7 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/player/include
                     ${NATIVERENDER_ROOT_PATH}/capbilities/include
                     ${NATIVERENDER_ROOT_PATH}/render/include
+                    ${NATIVERENDER_ROOT_PATH}/utils/include
 )
 
 set(BASE_LIBRARY
@@ -30,8 +31,11 @@ add_library(player SHARED
     render/src/PluginManager.cpp
     render/src/PluginRender.cpp
     render/src/OpenGLRender.cpp
+    render/src/VulkanRenderThread.cpp
+    render/src/VulkanRender.cpp
     render/src/ShaderProgram.cpp
     render/src/OpenGLRenderThread.cpp
+    utils/src/VulkanUtils.cpp
 )
 
 target_link_libraries(player PUBLIC ${BASE_LIBRARY})

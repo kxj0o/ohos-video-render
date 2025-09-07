@@ -60,7 +60,6 @@ void PluginManager::RenderConfig(napi_env env, napi_value exports)
     if ((context != nullptr) && (nativeXComponent != nullptr)) {
         PluginRender *instance = PluginRender::GetInstance(id);
         instance->RegisterCallback(nativeXComponent);
-        
     }
 }
 } // namespace NativeXComponentSample

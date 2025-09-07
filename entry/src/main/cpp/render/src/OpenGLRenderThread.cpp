@@ -75,10 +75,7 @@ GLuint indices[] = {
 
 OpenGLRenderThread::OpenGLRenderThread()
 {
-    if (videoStatus) {
-        Start();
-    }
-    
+    Start();
 }
 
 OpenGLRenderThread::~OpenGLRenderThread() noexcept { Release(); }

@@ -25,6 +25,10 @@
       "value": "基于OpenGL渲染视频"
     },
     {
+      "name": "vulkan_title",
+      "value": "基于Vulkan渲染视频"
+    },
+    {
       "name": "play",
       "value": "播放"
     }

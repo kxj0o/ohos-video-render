@@ -53,6 +53,8 @@ void OnSurfaceCreatedCB(OH_NativeXComponent *component, void *window)
                                                     static_cast<int>(height));
     if (id == "OpenGL") {
         render->openGLRenderThread_->UpdateNativeWindow(render->nativeWindow, width, height);
+    } else if(id == "Vulkan") {
+        render->vulkanRenderThread_->UpdateNativeWindow(render->nativeWindow, width, height);
     }
 }
 
@@ -118,6 +120,8 @@ int32_t PluginRender::hasChangeColor_ = 0;
 PluginRender::PluginRender(std::string &id) {
     if(id == "OpenGL") {
         openGLRenderThread_ = std::make_unique<OpenGLRenderThread>();
+    } else if (id == "Vulkan") {
+        vulkanRenderThread_ = std::make_unique<VulkanRenderThread>();
     }
     this->id_ = id;
 }
@@ -169,6 +173,8 @@ napi_value PluginRender::StartPlayer(napi_env env, napi_callback_info info)
     if (render != nullptr) {
         if (type == "OpenGL") {
             sampleInfo.window = render->openGLRenderThread_->GetNativeImageWindow();
+        } else if (type == "Vulkan") {
+            sampleInfo.window = render->vulkanRenderThread_->GetNativeImageWindow();
         } else {
             sampleInfo.window = render->nativeWindow;
         }

@@ -25,6 +25,10 @@
       "value": "Video Render Based On OpenGL"
     },
     {
+      "name": "vulkan_title",
+      "value": "Video Render Based On Vulkan"
+    },
+    {
       "name": "play",
       "value": "Play"
     }
