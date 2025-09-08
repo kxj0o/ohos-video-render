@@ -584,7 +584,7 @@ void VulkanRender::createGraphicsPipeline() {
                                                         .pSpecializationInfo = nullptr,
                                                     },
                                                     {
-                                                        .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+                                                        .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
                                                         .pNext = nullptr,
                                                         .flags = 0,
                                                         .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
@@ -598,7 +598,7 @@ void VulkanRender::createGraphicsPipeline() {
         .width = (float)swapchainInfo.displaySize.width,
         .height = (float)swapchainInfo.displaySize.height,
         .minDepth = 0.0f,
-        .maxDepth = 0.0f,
+        .maxDepth = 1.0f,
     };
 
     VkRect2D scissor = {
@@ -612,7 +612,7 @@ void VulkanRender::createGraphicsPipeline() {
 
     // Specify viewport info
     VkPipelineViewportStateCreateInfo viewportInfo{
-        .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
         .pNext = nullptr,
         .viewportCount = 1,
         .pViewports = &viewports,
@@ -809,7 +809,7 @@ void VulkanRender::createOtherStaff() {
 }
 
 void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMatrix[16]) {
-    OH_LOG_INFO(LOG_APP, "hwBufferToTexture begin");
+    OH_LOG_Print(LOG_APP, LOG_INFO, 0xFF00, "VulkanRenderThread", "hwBufferToTexture.");
     if (!deviceInfoInitialized) {
         return;
     }
@@ -963,10 +963,12 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .magFilter = VK_FILTER_NEAREST,
         .minFilter = VK_FILTER_NEAREST,
         .mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST,
-        .addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT,
-        .addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT,
-        .addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT,
+        .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
+        .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
+        .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .mipLodBias = 0.0f,
+        .compareEnable = VK_FALSE,      
+        .anisotropyEnable = VK_FALSE,
         .maxAnisotropy = 1,
         .compareOp = VK_COMPARE_OP_NEVER,
         .minLod = 0.0f,

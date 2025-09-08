@@ -216,8 +216,6 @@ void VulkanRenderThread::ThreadMainLoop() {
         for (const auto &task : tasks) {
             task(*vulkanRenderContext_);
         }
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "avaiLabLeFrameCnt is %{pubLic}d.",
-                     availableFrameCnt_.load());
         if (availableFrameCnt_ <= 0) {
             continue;
         }
@@ -297,7 +295,7 @@ void ComputeTransform(int32_t &transform, float transformMatrix[16]) {
 }
 
 void VulkanRenderThread::DrawImage() {
-    OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "DrawImage.");
+    OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "VulkanRenderThread", "DrawImage.");
     int ret;
     OHNativeWindowBuffer *inBuffer = nullptr;
     OH_NativeBuffer *nativeBuffer = nullptr;
@@ -308,17 +306,19 @@ void VulkanRenderThread::DrawImage() {
     if (nativeBuffer == nullptr) {
         OH_NativeWindow_NativeObjectUnreference(inBuffer);
         OH_NativeImage_ReleaseNativeWindowBuffer(nativeImage_, inBuffer, -1);
-        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderThread", "nativeBuffer is null.");
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "VulkanRenderThread", "nativeBuffer is null.");
         return;
     }
     ret = OH_NativeImage_GetTransformMatrix(nativeImage_, matrix_);
     int32_t transformTmp = 2;
     ComputeTransform(transformTmp, matrix_);
-
     vulkanRenderContext_->hwBufferToTexture(nativeBuffer, matrix_);
     vulkanRenderContext_->render();
-    OH_NativeWindow_NativeObjectUnreference(inBuffer);
-    OH_NativeImage_ReleaseNativeWindowBuffer(nativeImage_, inBuffer, -1);
+    if (lastInBuffer_ != nullptr) {
+        OH_NativeWindow_NativeObjectUnreference(lastInBuffer_);
+        OH_NativeImage_ReleaseNativeWindowBuffer(nativeImage_, lastInBuffer_, -1);
+    }
+    lastInBuffer_ = inBuffer;
 }
 
 } // namespace NativeXComponentSample
