@@ -44,7 +44,6 @@ public:
     void DrawFrame();
 
 private:
-    bool cameraInitialized;
     NativeWindow *nativeWindow_ = nullptr;
     struct UniformBufferObject {
         float mvp[16];

@@ -395,7 +395,7 @@ void VulkanRender::createFrameBuffersAndImages() {
             .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
             .pNext = nullptr,
             .flags = 0,
-            .image = swapchainInfo.displayImages[1],
+            .image = swapchainInfo.displayImages[i],
             .viewType = VK_IMAGE_VIEW_TYPE_2D,
             .format = swapchainInfo.displayFormat,
             .components = {.r = VK_COMPONENT_SWIZZLE_IDENTITY,
@@ -923,7 +923,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .forceExplicitReconstruction = false,
     };
 
-    if (nbFormatProps.format = VK_FORMAT_UNDEFINED) {
+    if (nbFormatProps.format == VK_FORMAT_UNDEFINED) {
         ycbcrCreateInfo.pNext = &externalFormat;
         ycbcrCreateInfo.format = VK_FORMAT_UNDEFINED;
         ycbcrCreateInfo.ycbcrModel = nbFormatProps.suggestedYcbcrModel;
