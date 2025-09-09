@@ -1,13 +1,13 @@
 # 渲染视频数据
 
 ### 介绍
-本示例适用于视频解码后的视频画面渲染送显，渲染送显的方式包括基于XComponent渲染送显、基于OpenGL渲染送显。本示例提供了视频渲染的多种方案，帮助开发者实现自定义播放器开发，了解视频解码到渲染的全流程。
+本示例适用于视频解码后的视频画面渲染送显，渲染送显的方式包括基于XComponent渲染送显、基于OpenGL渲染送显、基于Vulkan渲染送显。本示例提供了视频渲染的多种方案，帮助开发者实现自定义播放器开发，了解视频解码到渲染的全流程。
 
 
 ### 效果图预览
-| 首页                                             | 基于XComponent播放页                                        |  
-| ------------------------------------------------ |--------------------------------------------------------| 
-| <img src='./screenshots/homePage.png' width=320> | <img src='./screenshots/xcomponentPage.png' width=320> |
+| 首页                                              | 基于XComponent播放页                                     | 基于OpenGL播放页                                        | 基于Vulkan播放页                                        |
+| ------------------------------------------------ |--------------------------------------------------------|----------------------------------------------------|----------------------------------------------------| 
+| <img src='./screenshots/homePage.png' width=320> | <img src='./screenshots/xcomponentPage.png' width=320> | <img src='./screenshots/openglPage.png' width=320> | <img src='./screenshots/vulkanPage.png' width=320> |
 
 ### 工程结构&模块类型
 
@@ -34,13 +34,17 @@
 │   │   │   ├───OpenGLRenderThread.h        // OpenGL渲染线程
 │   │   │   ├───PluginManager.h             // XComponent管理
 │   │   │   ├───PluginRender.h              // 渲染管理
-│   │   │   └───ShaderProgram.h             // 着色器
+│   │   │   ├───ShaderProgram.h             // 着色器
+│   │   │   ├───VulkanRender.h              // Vulkan渲染上下文
+│   │   │   └───VulkanRenderThread.h        // Vulkan渲染线程
 │   │   ├───src
-│   │   │   ├───OpenGLRender.h              // OpenGL渲染上下文
-│   │   │   ├───OpenGLRenderThread.h        // OpenGL渲染线程
-│   │   │   ├───PluginManager.h             // XComponent管理
-│   │   │   ├───PluginRender.h              // 渲染管理
-│   │   │   └───ShaderProgram.h             // 着色器
+│   │   │   ├───OpenGLRender.cpp            // OpenGL渲染上下文
+│   │   │   ├───OpenGLRenderThread.cpp      // OpenGL渲染线程
+│   │   │   ├───PluginManager.cpp           // XComponent管理
+│   │   │   ├───PluginRender.cpp            // 渲染管理
+│   │   │   ├───ShaderProgram.cpp           // OpenGL着色器
+│   │   │   ├───VulkanRender.cpp            // Vulkan渲染上下文
+│   │   │   └───VulkanRenderThread.cpp      // Vulkan渲染线程
 ├───entry/src/main/ets
 │   ├───entryability
 │   │   └-──EntryAbility.ets                // 主Ability的生命周期回调内容
@@ -49,6 +53,7 @@
 │   └───pages
 │       ├───OpenGLPlayer.ets                // OpenGL播放页面
 │       ├───Index.ets                       // 首页
+│       ├───VulkanPlayer.ets                // Vulkan播放页面
 │       └───XComponentPlayer.ets            // XComponent播放页面
 └───entry/src/main/resources                // 资源目录          
 ```

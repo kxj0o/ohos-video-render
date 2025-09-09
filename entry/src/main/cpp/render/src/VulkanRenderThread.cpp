@@ -30,11 +30,9 @@ VulkanRenderThread::VulkanRenderThread() { Start(); }
 
 VulkanRenderThread::~VulkanRenderThread() noexcept {
     PostTask([this](VulkanRender &renderContext) {
-        CleanGLResources();
         DestroyNativeImage();
         UpdateNativeWindow(nullptr, 0, 0);
         DestroyNativeVsync();
-        DestroyRenderContext();
     });
 
     running_ = false;
@@ -47,18 +45,6 @@ bool VulkanRenderThread::InitRenderContext() {
     vulkanRenderContext_ = std::make_unique<NativeXComponentSample::VulkanRender>();
     return true;
 }
-
-void VulkanRenderThread::DestroyRenderContext() { 
-//    renderContext_.reset();
-}
-
-void VulkanRenderThread::CleanGLResources() {
-//    glDeleteVertexArrays(1, &vertexArrayObject_);
-//    glDeleteBuffers(1, &vertexBufferObject_);
-//    shaderProgram_.reset();
-}
-
-bool VulkanRenderThread::CreateGLResources() { return true; }
 
 OHNativeWindow *VulkanRenderThread::GetNativeImageWindow() {
     if (nativeImageWindow_ != nullptr) {
@@ -99,11 +85,9 @@ void VulkanRenderThread::Start() {
     thread_ = std::thread([this]() {
         ThreadMainLoop();
         // Ensure that the creation and destruction of renderContext are executed within the rendering thread
-        CleanGLResources();
         DestroyNativeImage();
         UpdateNativeWindow(nullptr, 0, 0);
         DestroyNativeVsync();
-        DestroyRenderContext();
         running_ = false;
     });
 }
@@ -176,10 +160,6 @@ bool VulkanRenderThread::CreateNativeImage() {
 }
 
 void VulkanRenderThread::DestroyNativeImage() {
-//    if (nativeImageTexId_ != 0U) {
-//        glDeleteTextures(1, &nativeImageTexId_);
-//        nativeImageTexId_ = 0U;
-//    }
     if (nativeImage_ != nullptr) {
         (void)OH_NativeImage_UnsetOnFrameAvailableListener(nativeImage_);
         OH_NativeImage_Destroy(&nativeImage_);
@@ -242,6 +222,7 @@ void VulkanRenderThread::PostTask(const VulkanRenderTask &task) {
 }
 
 void ComputeTransform(int32_t &transform, float transformMatrix[16]) {
+    float transformMatrixR0[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     float transformMatrixR90[16] = {0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     float transformMatrixR180[16] = {-1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     float transformMatrixR270[16] = {0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
@@ -255,6 +236,7 @@ void ComputeTransform(int32_t &transform, float transformMatrix[16]) {
     float transformMatrixFlipVR270[16] = {0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     switch (transform) {
     case 0:
+        memcpy(transformMatrix, transformMatrixR0, sizeof(float) * 16);
         break;
     case 1:
         memcpy(transformMatrix, transformMatrixR90, sizeof(float) * 16);
@@ -310,7 +292,7 @@ void VulkanRenderThread::DrawImage() {
         return;
     }
     ret = OH_NativeImage_GetTransformMatrix(nativeImage_, matrix_);
-    int32_t transformTmp = 2;
+    int32_t transformTmp = 0;
     ComputeTransform(transformTmp, matrix_);
     vulkanRenderContext_->hwBufferToTexture(nativeBuffer, matrix_);
     vulkanRenderContext_->render();

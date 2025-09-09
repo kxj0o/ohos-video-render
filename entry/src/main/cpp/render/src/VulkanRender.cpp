@@ -55,9 +55,6 @@ void VulkanRender::SetupWindow(NativeWindow *nativeWindow) {
     createFrameBuffersAndImages();
     createVertexBuffer();
     createUniformBuffer();
-//    createGraphicsPipeline();
-//    createDescriptorSet();
-//    createOtherStaff();
     deviceInfoInitialized = true;
 }
 
@@ -86,20 +83,6 @@ bool VulkanRender::CreateInstance() {
         OH_LOG_INFO(LOG_APP, "vkCreateInstance is null! Failed to create instance!");
         return false;
     }
-
-    // Create the Vulkan instance
-//    std::vector<const char *> validation_layers;
-//    std::vector<const char *> instance_extensions;
-//    instance_extensions.push_back("VK_KHR_surface");
-//    instance_extensions.push_back("VK_OHoS_surface");
-//    validation_layers.push_back("VK_LAYER_KHRONOS_validation");
-//    VkInstanceCreateInfo instanceCreateInfo{
-//        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-//        .pNext = nullptr,
-//        .pApplicationInfo = &appInfo,
-//        .enabledLayerCount = static_cast<uint32_t>(validation_layers.size()),
-//        .ppEnabledLayerNames = validation_layers.data(),
-//    };
 
     bool res = CheckResult(vkCreateInstance(&createInfo, nullptr, &instance));
     return res;
@@ -156,7 +139,6 @@ bool VulkanRender::PickPhysicalDevice() {
 
     std::vector<VkPhysicalDevice> devices(deviceCount);
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
-//    gpuDevice = devices[0];
     for (const auto &device : devices) {
         if (IsDeviceSuitable(device)) {
             gpuDevice = device;
@@ -293,7 +275,7 @@ void VulkanRender::createSwapChain(uint32_t width, uint32_t height) {
     // *******************************************************
     // Get the surface capabilities because:
     // - It contains the minimal and max length of the chain, we will need it
-    // - It's necessary to query the supported surface format (R868B8A8 for instance ...)
+    // - It's necessary to query the supported surface format (R8G8B8A8 for instance ...)
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(gpuDevice, surface, &surfaceCapabilities);
     // Query the list of supported surface format and choose one we Like
@@ -333,7 +315,6 @@ void VulkanRender::createSwapChain(uint32_t width, uint32_t height) {
         .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
         .compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
         .presentMode = VK_PRESENT_MODE_FIFO_KHR,
-        // changed to true based on https://vuLkan-tutorial.com/Drawinq_a_triangle/Presentation/Swap_chain
         .clipped = VK_TRUE,
         .oldSwapchain = VK_NULL_HANDLE,
     };
@@ -816,25 +797,20 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     UniformBufferObject ubo{};
     memcpy(ubo.mvp, transformMatrix, sizeof(float) * 16);
     memcpy(buffersInfo.uniformBufferMapped, &ubo, sizeof(ubo));
-    // 包含了NaitveBuffer的一些格式属性
     VkNativeBufferFormatPropertiesOHOS nbFormatProps = {
         .sType = VK_STRUCTURE_TYPE_NATIVE_BUFFER_FORMAT_PROPERTIES_OHOS,
         .pNext = nullptr,
     };
-    // 包含了NaitveBuffer的属性
     VkNativeBufferPropertiesOHOS nbProps = {.sType = VK_STRUCTURE_TYPE_NATIVE_BUFFER_PROPERTIES_OHOS,
                                             .pNext = &nbFormatProps};
-    // 获联NaitveBuffer的属性
     CheckResult(vkGetNativeBufferPropertiesOHOS(device, buffer, &nbProps));
 
-    // 包含了OH_NativeBuffer结构体的指针
     VkImportNativeBufferInfoOHOS importBufferInfo = {
         .sType = VK_STRUCTURE_TYPE_IMPORT_NATIVE_BUFFER_INFO_OHOS,
         .pNext = nullptr,
         .buffer = buffer,
     };
 
-    // 指定专用内存分配资源
     VkMemoryDedicatedAllocateInfo dedicatedAllocateInfo = {
         .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
         .pNext = &importBufferInfo,
@@ -857,7 +833,6 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         }
     }
 
-    // 结构体用于定义内存分配的参数
     VkMemoryAllocateInfo allocInfo{
         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .pNext = &dedicatedAllocateInfo,
@@ -967,7 +942,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .mipLodBias = 0.0f,
-        .compareEnable = VK_FALSE,      
+        .compareEnable = VK_FALSE,
         .anisotropyEnable = VK_FALSE,
         .maxAnisotropy = 1,
         .compareOp = VK_COMPARE_OP_NEVER,

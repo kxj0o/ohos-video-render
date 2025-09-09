@@ -41,7 +41,6 @@ public:
     void SetupWindow(NativeWindow *nativeWindow);
     void hwBufferToTexture(OH_NativeBuffer *buffer, float transformMatrix[16]);
     void render();
-    void DrawFrame();
 
 private:
     NativeWindow *nativeWindow_ = nullptr;
@@ -134,7 +133,6 @@ private:
     void recordCommandBuffer();
 
     void cleanupSwapChain() const;
-    void cleanup();
 
     void mapMemoryTypeToIndex(uint32_t typeBits, VkFlags requirements_mask, uint32_t *typeIndex) const;
     void createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer &buffer,
@@ -148,7 +146,6 @@ private:
     bool IsDeviceSuitable(VkPhysicalDevice device);
     bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
     SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device);
-    void renderImpl();
 };
 } // namespace NativeXComponentSample
 #endif //VIDEO_RENDER_VULKANRENDERER_H
