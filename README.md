@@ -5,9 +5,11 @@
 
 
 ### 效果图预览
-| 首页                                              | 基于XComponent播放页                                     | 基于OpenGL播放页                                        | 基于Vulkan播放页                                        |
-| ------------------------------------------------ |--------------------------------------------------------|----------------------------------------------------|----------------------------------------------------| 
-| <img src='./screenshots/homePage.png' width=320> | <img src='./screenshots/xcomponentPage.png' width=320> | <img src='./screenshots/openglPage.png' width=320> | <img src='./screenshots/vulkanPage.png' width=320> |
+| 首页                                             | 基于XComponent播放页                                     |
+| ----------------------------------------------- |--------------------------------------------------------| 
+| <img src='./screenshots/homePage.png' width=320> | <img src='./screenshots/xcomponentPage.png' width=320> | 
+|基于OpenGL播放页                                    | 基于Vulkan播放页                                     |
+|<img src='./screenshots/openglPage.png' width=320> | <img src='./screenshots/vulkanPage.png' width=320> |
 
 ### 工程结构&模块类型
 
