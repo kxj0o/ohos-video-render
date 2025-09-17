@@ -877,8 +877,6 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
         .queueFamilyIndexCount = 1,
         .pQueueFamilyIndices = &queueFamilyIndex_,
-        .queueFamilyIndexCount = 0,
-        .pQueueFamilyIndices = 0,
         // VK_IMAGE_LAYOUT_UNDEFINED is mandatory when using external memory
         .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
     };
