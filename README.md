@@ -11,6 +11,9 @@
 | 基于OpenGL播放页                                         | 基于Vulkan播放页                                     |
 | <img src='./screenshots/openglPage.png' width='320'> | <img src='./screenshots/vulkanPage.png' width='320'> |
 
+### 使用说明
+点击进入基于XComponent渲染视频、基于OpenGL渲染视频、基于Vulkan渲染视频的子页面，点击播放即可渲染播放视频。
+
 ### 工程结构&模块类型
 
 ```
@@ -63,6 +66,36 @@
 ### 相关权限
 
 不涉及
+
+### 具体实现
+#### 基于XComponent渲染视频
+1. 在XComponent创建时，通过回调函数OnSurfaceCreatedCB获取对应的NativeWindow对象。
+2. 实现编解码器的基本功能，包括解封装器、解码器等。
+3. 实现播放功能，启动输入子线程、输出子线程。
+4. 在解码输入子线程中，通过解封装器读取视频数据，并提交给解码器。
+5. 在解码输出子线程中，将解码后的数据提交给输出Surface。
+
+#### 基于OpenGL渲染视频
+1. 实现OpenGL渲染子线程相关的内容，包括初始化OpenGL环境、创建Surface、初始化NativeImage等基础能力。
+2. 创建NativeImage对象，并根据NativeImage获取NativeWindow对象。
+3. 在XComponent创建时，通过回调函数OnSurfaceCreatedCB获取对应的NativeWindow对象。 
+4. 实现编解码器的基本功能，包括解封装器、解码器等。
+5. 实现播放功能，启动输入子线程、输出子线程。 
+6. 在解码输入子线程中，通过解封装器读取视频数据，并提交给解码器。 
+7. 在解码输出子线程中，将解码后的数据提交给输出Surface。 
+8. 通过NativeImage，将视频图像缓存更新至OpenGL的纹理上。 
+9. 通过eglSwapBuffers将渲染的缓存提交给XComponent的NativeWindow对象。
+
+#### 基于Vulkan渲染视频
+1. 创建渲染子线程，在启动子线程时，加载Vulkan的动态链接库。
+2. 创建NativeImage对象，并根据NativeImage获取NativeWindow对象。
+3. 在XComponent创建时，通过回调函数OnSurfaceCreatedCB获取对应的NativeWindow对象。
+4. 实现编解码器的基本功能，包括解封装器、解码器等。
+5. 实现播放功能，启动输入子线程、输出子线程。
+6. 在解码输入子线程中，通过解封装器读取视频数据，并提交给解码器。
+7. 在解码输出子线程中，将解码后的数据提交给输出Surface。
+8. 在NativeImage有可用数据后，通过OH_NativeImage_AcquireNativeWindowBuffer()获取视频数据，并通过OH_NativeBuffer_FromNativeWindowBuffer()转化为NativeBuffer的类型。
+9. Vulkan获取到NativeBuffer后，将格式转化为RGBA后进行渲染显示。
 
 ### 模块依赖
 
