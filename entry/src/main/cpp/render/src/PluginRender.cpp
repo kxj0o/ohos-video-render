@@ -148,12 +148,6 @@ void PluginRender::Release(std::string &id) {
     }
 }
 
-//PluginRender *PluginRender::GetPluginRender(napi_env env, napi_callback_info info)
-//{
-//    PluginRender *render = PluginRender::GetInstance(id);
-//    return render;
-//}
-
 napi_value PluginRender::StartPlayer(napi_env env, napi_callback_info info)
 {
     SampleInfo sampleInfo;
