@@ -22,6 +22,7 @@
 
 Demuxer::~Demuxer() { Release(); }
 
+// [Start demuxer_create]
 int32_t Demuxer::Create(SampleInfo &info) {
     source_ = OH_AVSource_CreateWithFD(info.inputFd, info.inputFileOffset, info.inputFileSize);
     if (source_ == nullptr) {
@@ -51,6 +52,7 @@ int32_t Demuxer::Create(SampleInfo &info) {
     
     return AVCODEC_SAMPLE_ERR_OK;
 }
+// [End demuxer_create]
 
 int32_t Demuxer::ReadSample(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr) {
     if (demuxer_ == nullptr) {

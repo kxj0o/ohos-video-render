@@ -37,7 +37,7 @@ struct SwapChainSupportDetails {
 class VulkanRender {
 public:
     VulkanRender();
-    ~VulkanRender() noexcept;
+    ~VulkanRender();
     void SetupWindow(NativeWindow *nativeWindow);
     void hwBufferToTexture(OH_NativeBuffer *buffer, float transformMatrix[16]);
     void render();

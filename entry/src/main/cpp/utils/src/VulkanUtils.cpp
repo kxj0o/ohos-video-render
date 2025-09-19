@@ -145,6 +145,7 @@ void *g_libVulkan;
 
 namespace vkExample {
 namespace utils {
+// [Start load_vulkan_library]
 // Dynamically load Vulkan library and base function pointers
 bool LoadVulkanLibrary() {
     // Load vulkan library
@@ -167,6 +168,7 @@ bool LoadVulkanLibrary() {
 
     return true;
 }
+// [End load_vulkan_library]
 
 void FreeVulkanLibrary() { dlclose(g_libVulkan); }
 // Load instance based Vulkan function pointers

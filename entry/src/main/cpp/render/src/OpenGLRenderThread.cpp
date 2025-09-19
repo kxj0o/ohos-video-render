@@ -48,19 +48,6 @@ void main()
 }
 )delimiter";
 
-std::string fragmentShaderBW = R"delimiter(
-#extension GL_OES_EGL_image_external : require
-precision mediump float;
-varying vec2 vTexCoord;
-uniform samplerExternalOES texture;
-void main()
-{
-    vec4 tc = texture2D(texture, vTexCoord);
-    float color = tc.r * 0.3 + tc.g * 0.59 + tc.b * 0.11;
-    gl_FragColor = vec4(color, color, color, 1.0);
-}
-)delimiter";
-
 GLfloat vertices[] = {
     -1.0f, 1.0f,  0.0f, 1.0f, 1.0f,  // top left
     -1.0f, -1.0f, 0.0f, 1.0f, 0.0f,  // bottom left
@@ -138,6 +125,7 @@ bool OpenGLRenderThread::CreateGLResources()
     return true;
 }
 
+// [Start update_native_window]
 void OpenGLRenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t height)
 {
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "OpenGLRenderThread", "UpdateNativeWindow.");
@@ -173,6 +161,7 @@ void OpenGLRenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64
         }
     });
 }
+// [End update_native_window]
 
 void OpenGLRenderThread::CreateEncoderSurface(void *window, int32_t width, int32_t height)
 {
@@ -271,6 +260,7 @@ void OpenGLRenderThread::OnNativeImageFrameAvailable(void *data)
     renderThread->wakeUpCond_.notify_one();
 }
 
+// [Start create_native_image]
 bool OpenGLRenderThread::CreateNativeImage()
 {
     nativeImage_ = OH_NativeImage_Create(-1, GL_TEXTURE_EXTERNAL_OES);
@@ -301,6 +291,7 @@ bool OpenGLRenderThread::CreateNativeImage()
 
     return true;
 }
+// [End create_native_image]
 
 void OpenGLRenderThread::DestroyNativeImage()
 {
@@ -318,6 +309,7 @@ void OpenGLRenderThread::DestroyNativeImage()
     }
 }
 
+// [Start render_thread]
 void OpenGLRenderThread::ThreadMainLoop()
 {
     threadId_ = std::this_thread::get_id();
@@ -355,6 +347,7 @@ void OpenGLRenderThread::ThreadMainLoop()
         availableFrameCnt_--;
     }
 }
+// [End render_thread]
 
 void OpenGLRenderThread::PostTask(const RenderTask &task)
 {
@@ -430,6 +423,7 @@ void ComputeTransformByMatrix(int32_t &transform, float transformMatrix[16])
     }
 }
 
+// [Start start_draw_image]
 void OpenGLRenderThread::DrawImage()
 {
     if (nativeImageTexId_ == 9999) {
@@ -482,6 +476,7 @@ void OpenGLRenderThread::DrawImage()
 
     DrawVideoImage();
 }
+// [End start_draw_image]
 
 void OpenGLRenderThread::DrawVideoImage()
 {

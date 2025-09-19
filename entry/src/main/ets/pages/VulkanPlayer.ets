@@ -17,6 +17,7 @@ import player from 'libplayer.so';
 import { resourceManager } from '@kit.LocalizationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 @Builder
 export function VulkanBuilder() {
@@ -33,20 +34,24 @@ struct VulkanPlayer {
   private resourceManager: resourceManager.ResourceManager | undefined;
 
   aboutToAppear(): void {
-    this.resourceManager = this.getUIContext().getHostContext()?.resourceManager;
-    let path = this.getUIContext().getHostContext()?.filesDir + '/rawfile';
-    if (!fs.accessSync(path)) {
-      fs.mkdirSync(path);
-    }
-    let buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/vert.spv');
-    let file = fs.openSync(path + '/vert.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-    if (buffer != null) {
-      fs.writeSync(file.fd, buffer.buffer);
-    }
-    buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/frag.spv');
-    file = fs.openSync(path + '/frag.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-    if (buffer != null) {
-      fs.writeSync(file.fd, buffer.buffer);
+    try {
+      this.resourceManager = this.getUIContext().getHostContext()?.resourceManager;
+      let path = this.getUIContext().getHostContext()?.filesDir + '/rawfile';
+      if (!fs.accessSync(path)) {
+        fs.mkdirSync(path);
+      }
+      let buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/vert.spv');
+      let file = fs.openSync(path + '/vert.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+      if (buffer != null) {
+        fs.writeSync(file.fd, buffer.buffer);
+      }
+      buffer = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('shaders/frag.spv');
+      file = fs.openSync(path + '/frag.spv', fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+      if (buffer != null) {
+        fs.writeSync(file.fd, buffer.buffer);
+      }
+    } catch (error) {
+      hilog.info(0x0000,'testTag','%{public}s','write file error');
     }
   }
 

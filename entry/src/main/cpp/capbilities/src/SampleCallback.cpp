@@ -28,6 +28,7 @@ void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format,
     OH_LOG_INFO(LOG_APP, "On codec format change");
 }
 
+// [Start input_buffer]
 void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData) {
     if (userData == nullptr) {
         return;
@@ -38,7 +39,9 @@ void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVB
     codecUserData->inputBufferInfoQueue.emplace(index, buffer);
     codecUserData->inputCond.notify_all();
 }
+// [End input_buffer]
 
+// [Start output_buffer]
 void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData) {
     if (userData == nullptr) {
         return;
@@ -49,3 +52,4 @@ void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVB
     codecUserData->outputBufferInfoQueue.emplace(index, buffer);
     codecUserData->outputCond.notify_all();
 }
+// [Start output_buffer]

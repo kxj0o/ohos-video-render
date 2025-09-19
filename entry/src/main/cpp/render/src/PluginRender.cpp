@@ -23,6 +23,7 @@
 namespace NativeXComponentSample {
 const unsigned int LOG_PRINT_DOMAIN = 0XFF00;
 namespace {
+// [Start on_surface_created]
 void OnSurfaceCreatedCB(OH_NativeXComponent *component, void *window)
 {
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "Callback", "OnSurfaceCreatedCB");
@@ -57,6 +58,7 @@ void OnSurfaceCreatedCB(OH_NativeXComponent *component, void *window)
         render->vulkanRenderThread_->UpdateNativeWindow(render->nativeWindow, width, height);
     }
 }
+// [End on_surface_created]
 
 void OnSurfaceDestroyedCB(OH_NativeXComponent *component, void *window)
 {
@@ -148,12 +150,7 @@ void PluginRender::Release(std::string &id) {
     }
 }
 
-//PluginRender *PluginRender::GetPluginRender(napi_env env, napi_callback_info info)
-//{
-//    PluginRender *render = PluginRender::GetInstance(id);
-//    return render;
-//}
-
+// [Start start_player]
 napi_value PluginRender::StartPlayer(napi_env env, napi_callback_info info)
 {
     SampleInfo sampleInfo;
@@ -186,6 +183,7 @@ napi_value PluginRender::StartPlayer(napi_env env, napi_callback_info info)
     Player::GetInstance().Start();
     return nullptr;
 }
+// [End start_player]
 
 napi_value PluginRender::StopPlayer(napi_env env, napi_callback_info info)
 {
