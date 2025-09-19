@@ -100,6 +100,7 @@ OpenGLRender::~OpenGLRender() noexcept
     eglContext_ = EGL_NO_CONTEXT;
 }
 
+// [Start init_render]
 bool OpenGLRender::Init()
 {
     if (IsEglContextReady()) {
@@ -158,6 +159,7 @@ bool OpenGLRender::Init()
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "EglRenderContext", "EglRenderContext::Init end.");
     return true;
 }
+// [End init_render]
 
 void OpenGLRender::SetupEglExtensions()
 {
@@ -198,6 +200,7 @@ void OpenGLRender::MakeCurrent(EGLSurface surface) const
     }
 }
 
+// [Start swap_buffer]
 void OpenGLRender::SwapBuffers(EGLSurface surface) const
 {
     EGLBoolean ret = eglSwapBuffers(eglDisplay_, surface);
@@ -210,6 +213,7 @@ void OpenGLRender::SwapBuffers(EGLSurface surface) const
             surfaceId, GetEglErrorString());
     }
 }
+// [End swap_buffer]
 
 void OpenGLRender::DestroyEglSurface(EGLSurface surface)
 {

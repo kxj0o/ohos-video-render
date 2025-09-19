@@ -57,6 +57,7 @@ OHNativeWindow *VulkanRenderThread::GetNativeImageWindow() {
     return nativeImageWindow_;
 }
 
+// [Start update_native_window]
 void VulkanRenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64_t height) {
     OH_LOG_Print(LOG_APP, LOG_DEBUG, LOG_PRINT_DOMAIN, "RenderThread", "UpdateNativeWindow.");
     auto nativeWindow = reinterpret_cast<OHNativeWindow *>(window);
@@ -75,6 +76,7 @@ void VulkanRenderThread::UpdateNativeWindow(void *window, uint64_t width, uint64
         }
     });
 }
+// [End update_native_window]
 
 void VulkanRenderThread::Start() {
     if (running_) {
@@ -130,6 +132,7 @@ void VulkanRenderThread::OnNativeImageFrameAvailable(void *data) {
     renderThread->wakeUpCond_.notify_one();
 }
 
+// [Start create_native_image]
 bool VulkanRenderThread::CreateNativeImage() {
     nativeImage_ = OH_NativeImage_Create(-1, GL_TEXTURE_EXTERNAL_OES);
     if (nativeImage_ == nullptr) {
@@ -158,6 +161,7 @@ bool VulkanRenderThread::CreateNativeImage() {
     }
     return true;
 }
+// [End create_native_image]
 
 void VulkanRenderThread::DestroyNativeImage() {
     if (nativeImage_ != nullptr) {
@@ -167,6 +171,7 @@ void VulkanRenderThread::DestroyNativeImage() {
     }
 }
 
+// [Start vulkan_render_thread]
 void VulkanRenderThread::ThreadMainLoop() {
     threadId_ = std::this_thread::get_id();
     if (!InitRenderContext()) {
@@ -203,6 +208,7 @@ void VulkanRenderThread::ThreadMainLoop() {
         availableFrameCnt_--;
     }
 }
+// [End vulkan_render_thread]
 
 void VulkanRenderThread::PostTask(const VulkanRenderTask &task) {
     if (!running_) {
@@ -276,6 +282,7 @@ void ComputeTransform(int32_t &transform, float transformMatrix[16]) {
     }
 }
 
+// [Start draw_image]
 void VulkanRenderThread::DrawImage() {
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "VulkanRenderThread", "DrawImage.");
     int ret;
@@ -302,5 +309,5 @@ void VulkanRenderThread::DrawImage() {
     }
     lastInBuffer_ = inBuffer;
 }
-
+// [End draw_image]
 } // namespace NativeXComponentSample

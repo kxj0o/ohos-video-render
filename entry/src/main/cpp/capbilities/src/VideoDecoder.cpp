@@ -77,6 +77,7 @@ int32_t VideoDecoder::Configure(const SampleInfo &sampleInfo) {
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
+// [Start config_video_decoder]
 int32_t VideoDecoder::Config(const SampleInfo &sampleInfo, CodecUserData *codecUserData) {
     if (decoder_ == nullptr) {
         OH_LOG_ERROR(LOG_APP, "Decoder is null");
@@ -116,6 +117,7 @@ int32_t VideoDecoder::Config(const SampleInfo &sampleInfo, CodecUserData *codecU
 
     return AVCODEC_SAMPLE_ERR_OK;
 }
+// [End config_video_decoder]
 
 int32_t VideoDecoder::Start() {
     if (decoder_ == nullptr) {
@@ -147,6 +149,7 @@ int32_t VideoDecoder::PushInputBuffer(CodecBufferInfo &info) {
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
+// [Start render_output_buffer]
 int32_t VideoDecoder::FreeOutputBuffer(uint32_t bufferIndex, bool render) {
     if (decoder_ == nullptr) {
         OH_LOG_ERROR(LOG_APP, "Decoder is null");
@@ -165,6 +168,7 @@ int32_t VideoDecoder::FreeOutputBuffer(uint32_t bufferIndex, bool render) {
     }
     return AVCODEC_SAMPLE_ERR_OK;
 }
+// [End render_output_buffer]
 
 int32_t VideoDecoder::Release() {
     if (decoder_ != nullptr) {

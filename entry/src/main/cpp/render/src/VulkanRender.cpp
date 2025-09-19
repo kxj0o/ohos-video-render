@@ -41,6 +41,7 @@ VulkanRender::VulkanRender() { vkExample::utils::LoadVulkanLibrary(); }
 
 VulkanRender::~VulkanRender() {}
 
+// [Start setup_native_window]
 void VulkanRender::SetupWindow(NativeWindow *nativeWindow) {
     nativeWindow_ = nativeWindow;
     CreateInstance();
@@ -57,6 +58,7 @@ void VulkanRender::SetupWindow(NativeWindow *nativeWindow) {
     createUniformBuffer();
     deviceInfoInitialized = true;
 }
+// [End setup_native_window]
 
 bool VulkanRender::CreateInstance() {
     VkApplicationInfo appInfo{};
@@ -113,7 +115,7 @@ std::vector<const char *> VulkanRender::GetRequiredExtensions() {
     return extensions;
 }
 
-
+// [Start create_surface]
 bool VulkanRender::CreateSurface() {
     VkSurfaceCreateInfoOHOS surfaceCreateInfo{};
     surfaceCreateInfo.sType = VK_STRUCTURE_TYPE_SURFACE_CREATE_INFO_OHOS;
@@ -127,6 +129,7 @@ bool VulkanRender::CreateSurface() {
     bool res = CheckResult(vkCreateSurfaceOHOS(instance, &surfaceCreateInfo, nullptr, &surface));
     return res;
 }
+// [End create_surface]
 
 bool VulkanRender::PickPhysicalDevice() {
     uint32_t deviceCount = 0;
@@ -316,7 +319,7 @@ void VulkanRender::createSwapChain(uint32_t width, uint32_t height) {
         .compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
         .presentMode = VK_PRESENT_MODE_FIFO_KHR,
         .clipped = VK_TRUE,
-        .oldSwapchain = VK_NULL_HANDLE,
+        .oldSwapchain = VK_NULL_HANDLE
     };
     CheckResult(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchainInfo.swapchain));
     delete[] formats;
@@ -346,7 +349,7 @@ void VulkanRender::createRenderPass() {
         .pResolveAttachments = nullptr,
         .pDepthStencilAttachment = nullptr,
         .preserveAttachmentCount = 0,
-        .pPreserveAttachments = nullptr,
+        .pPreserveAttachments = nullptr
     };
 
     VkRenderPassCreateInfo renderPassCreateInfo{
@@ -357,7 +360,7 @@ void VulkanRender::createRenderPass() {
         .subpassCount = 1,
         .pSubpasses = &subpassDescription,
         .dependencyCount = 0,
-        .pDependencies = nullptr,
+        .pDependencies = nullptr
     };
     CheckResult(vkCreateRenderPass(device, &renderPassCreateInfo, nullptr, &renderInfo.renderPass));
 }
@@ -390,7 +393,7 @@ void VulkanRender::createFrameBuffersAndImages() {
                     .levelCount = 1,
                     .baseArrayLayer = 0,
                     .layerCount = 1,
-                },
+                }
         };
         CheckResult(vkCreateImageView(device, &viewCreateInfo, nullptr, &swapchainInfo.displayViews[i]));
     }
@@ -409,7 +412,7 @@ void VulkanRender::createFrameBuffersAndImages() {
             .pAttachments = attachments,
             .width = static_cast<uint32_t>(swapchainInfo.displaySize.width),
             .height = static_cast<uint32_t>(swapchainInfo.displaySize.height),
-            .layers = 1,
+            .layers = 1
         };
 
         CheckResult(vkCreateFramebuffer(device, &fbCreateInfo, nullptr, &swapchainInfo.framebuffers[i]));
@@ -426,7 +429,7 @@ void VulkanRender::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkM
         .usage = usage,
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
         .queueFamilyIndexCount = 1,
-        .pQueueFamilyIndices = &queueFamilyIndex_,
+        .pQueueFamilyIndices = &queueFamilyIndex_
     };
     CheckResult(vkCreateBuffer(device, &createBufferInfo, nullptr, &buffer));
     VkMemoryRequirements memReq;
@@ -513,14 +516,14 @@ void VulkanRender::createDescriptorSetLayout() {
         .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         .descriptorCount = 1,
         .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
-        .pImmutableSamplers = nullptr,
+        .pImmutableSamplers = nullptr
     };
     const VkDescriptorSetLayoutBinding imageLayoutBinding{
         .binding = 1,
         .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
         .descriptorCount = 1,
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
-        .pImmutableSamplers = &externalTextureInfo.sampler,
+        .pImmutableSamplers = &externalTextureInfo.sampler
     };
     const auto bindings = new VkDescriptorSetLayoutBinding[2];
     bindings[0] = uboLayoutBinding;
@@ -528,7 +531,7 @@ void VulkanRender::createDescriptorSetLayout() {
     const VkDescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo = {
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
         .bindingCount = 2,
-        .pBindings = bindings,
+        .pBindings = bindings
     };
     CheckResult(
         vkCreateDescriptorSetLayout(device, &descriptorSetLayoutCreateInfo, nullptr, &gfxPipelineInfo.dscLayout));
@@ -543,7 +546,7 @@ void VulkanRender::createGraphicsPipeline() {
         .setLayoutCount = 1,
         .pSetLayouts = &gfxPipelineInfo.dscLayout,
         .pushConstantRangeCount = 0,
-        .pPushConstantRanges = nullptr,
+        .pPushConstantRanges = nullptr
     };
     CheckResult(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, nullptr, &gfxPipelineInfo.layout));
     auto dynamicStates = new VkDynamicState[2]{VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
@@ -562,7 +565,7 @@ void VulkanRender::createGraphicsPipeline() {
                                                         .stage = VK_SHADER_STAGE_VERTEX_BIT,
                                                         .module = vertexShader,
                                                         .pName = "main",
-                                                        .pSpecializationInfo = nullptr,
+                                                        .pSpecializationInfo = nullptr
                                                     },
                                                     {
                                                         .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
@@ -571,7 +574,7 @@ void VulkanRender::createGraphicsPipeline() {
                                                         .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
                                                         .module = fragmentShader,
                                                         .pName = "main",
-                                                        .pSpecializationInfo = nullptr,
+                                                        .pSpecializationInfo = nullptr
                                                     }};
     VkViewport viewports{
         .x = 0,
@@ -579,7 +582,7 @@ void VulkanRender::createGraphicsPipeline() {
         .width = (float)swapchainInfo.displaySize.width,
         .height = (float)swapchainInfo.displaySize.height,
         .minDepth = 0.0f,
-        .maxDepth = 1.0f,
+        .maxDepth = 1.0f
     };
 
     VkRect2D scissor = {
@@ -588,7 +591,7 @@ void VulkanRender::createGraphicsPipeline() {
                 .x = 0,
                 .y = 0,
             },
-        .extent = swapchainInfo.displaySize,
+        .extent = swapchainInfo.displaySize
     };
 
     // Specify viewport info
@@ -597,7 +600,7 @@ void VulkanRender::createGraphicsPipeline() {
         .pNext = nullptr,
         .viewportCount = 1,
         .pViewports = &viewports,
-        .pScissors = &scissor,
+        .pScissors = &scissor
     };
 
     // Specify multisample info
@@ -610,14 +613,14 @@ void VulkanRender::createGraphicsPipeline() {
         .minSampleShading = 0,
         .pSampleMask = &sampleMask,
         .alphaToCoverageEnable = VK_FALSE,
-        .alphaToOneEnable = VK_FALSE,
+        .alphaToOneEnable = VK_FALSE
     };
 
     // specify color blend state
     VkPipelineColorBlendAttachmentState attachmentStates{
         .blendEnable = VK_FALSE,
         .colorWriteMask =
-            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT,
+            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT
     };
     VkPipelineColorBlendStateCreateInfo colorBlendInfo{
         .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
@@ -626,7 +629,7 @@ void VulkanRender::createGraphicsPipeline() {
         .logicOpEnable = VK_FALSE,
         .logicOp = VK_LOGIC_OP_COPY,
         .attachmentCount = 1,
-        .pAttachments = &attachmentStates,
+        .pAttachments = &attachmentStates
     };
 
     // Specify rasterizer info
@@ -639,7 +642,7 @@ void VulkanRender::createGraphicsPipeline() {
         .cullMode = VK_CULL_MODE_NONE,
         .frontFace = VK_FRONT_FACE_CLOCKWISE,
         .depthBiasEnable = VK_FALSE,
-        .lineWidth = 1,
+        .lineWidth = 1
     };
 
     // Specify input assembler state
@@ -647,26 +650,26 @@ void VulkanRender::createGraphicsPipeline() {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
         .pNext = nullptr,
         .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP,
-        .primitiveRestartEnable = VK_FALSE,
+        .primitiveRestartEnable = VK_FALSE
     };
 
     // Specify vertex input state
     VkVertexInputBindingDescription vertex_input_bindings{
         .binding = 0,
         .stride = 4 * sizeof(float),
-        .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
+        .inputRate = VK_VERTEX_INPUT_RATE_VERTEX
     };
     VkVertexInputAttributeDescription vertex_input_attributes[2]{{
                                                                      .location = 0,
                                                                      .binding = 0,
                                                                      .format = VK_FORMAT_R32G32B32_SFLOAT,
-                                                                     .offset = 0,
+                                                                     .offset = 0
                                                                  },
                                                                  {
                                                                      .location = 1,
                                                                      .binding = 0,
                                                                      .format = VK_FORMAT_R32G32_SFLOAT,
-                                                                     .offset = sizeof(float) * 2,
+                                                                     .offset = sizeof(float) * 2
                                                                  }};
 
     VkPipelineVertexInputStateCreateInfo vertexInputInfo{
@@ -675,7 +678,7 @@ void VulkanRender::createGraphicsPipeline() {
         .vertexBindingDescriptionCount = 1,
         .pVertexBindingDescriptions = &vertex_input_bindings,
         .vertexAttributeDescriptionCount = 2,
-        .pVertexAttributeDescriptions = vertex_input_attributes,
+        .pVertexAttributeDescriptions = vertex_input_attributes
     };
 
     // Create the pipeline cache
@@ -684,7 +687,7 @@ void VulkanRender::createGraphicsPipeline() {
         .pNext = nullptr,
         .flags = 0, // reserved, must be 0
         .initialDataSize = 0,
-        .pInitialData = nullptr,
+        .pInitialData = nullptr
     };
 
     CheckResult(vkCreatePipelineCache(device, &pipelineCacheInfo, nullptr, &gfxPipelineInfo.cache));
@@ -709,7 +712,7 @@ void VulkanRender::createGraphicsPipeline() {
         .renderPass = renderInfo.renderPass,
         .subpass = 0,
         .basePipelineHandle = VK_NULL_HANDLE,
-        .basePipelineIndex = 0,
+        .basePipelineIndex = 0
     };
 
     CheckResult(vkCreateGraphicsPipelines(device, gfxPipelineInfo.cache, 1, &pipelineCreateInfo, nullptr,
@@ -733,7 +736,7 @@ void VulkanRender::createDescriptorSet() {
         .pNext = nullptr,
         .maxSets = 1,
         .poolSizeCount = 2,
-        .pPoolSizes = poolSizes,
+        .pPoolSizes = poolSizes
     };
     CheckResult(vkCreateDescriptorPool(device, &poolCreateInfo, nullptr, &gfxPipelineInfo.descPool));
     delete[] poolSizes;
@@ -767,7 +770,7 @@ void VulkanRender::createOtherStaff() {
         .pNext = nullptr,
         .commandPool = renderInfo.cmdPool,
         .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-        .commandBufferCount = renderInfo.cmdBufferLen,
+        .commandBufferCount = renderInfo.cmdBufferLen
     };
     CheckResult(vkAllocateCommandBuffers(device, &cmdBufferCreateInfo, renderInfo.cmdBuffer));
     // We need to create a fence to be able,in the main loop,to wait for our
@@ -775,7 +778,7 @@ void VulkanRender::createOtherStaff() {
     VkFenceCreateInfo fenceCreateInfo{
         .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
         .pNext = nullptr,
-        .flags = 0,
+        .flags = 0
     };
     CheckResult(vkCreateFence(device, &fenceCreateInfo, nullptr, &renderInfo.fence));
 
@@ -784,11 +787,12 @@ void VulkanRender::createOtherStaff() {
     VkSemaphoreCreateInfo semaphoreCreateInfo{
         .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
         .pNext = nullptr,
-        .flags = 0,
+        .flags = 0
     };
     CheckResult(vkCreateSemaphore(device, &semaphoreCreateInfo, nullptr, &renderInfo.semaphore));
 }
 
+// [Start buffer_to_texture]
 void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMatrix[16]) {
     OH_LOG_Print(LOG_APP, LOG_INFO, 0xFF00, "VulkanRenderThread", "hwBufferToTexture.");
     if (!deviceInfoInitialized) {
@@ -799,7 +803,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     memcpy(buffersInfo.uniformBufferMapped, &ubo, sizeof(ubo));
     VkNativeBufferFormatPropertiesOHOS nbFormatProps = {
         .sType = VK_STRUCTURE_TYPE_NATIVE_BUFFER_FORMAT_PROPERTIES_OHOS,
-        .pNext = nullptr,
+        .pNext = nullptr
     };
     VkNativeBufferPropertiesOHOS nbProps = {.sType = VK_STRUCTURE_TYPE_NATIVE_BUFFER_PROPERTIES_OHOS,
                                             .pNext = &nbFormatProps};
@@ -808,14 +812,14 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     VkImportNativeBufferInfoOHOS importBufferInfo = {
         .sType = VK_STRUCTURE_TYPE_IMPORT_NATIVE_BUFFER_INFO_OHOS,
         .pNext = nullptr,
-        .buffer = buffer,
+        .buffer = buffer
     };
 
     VkMemoryDedicatedAllocateInfo dedicatedAllocateInfo = {
         .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
         .pNext = &importBufferInfo,
         .image = VK_NULL_HANDLE, // wiLl be set later
-        .buffer = VK_NULL_HANDLE,
+        .buffer = VK_NULL_HANDLE
     };
 
     VkPhysicalDeviceMemoryProperties physicalDeviceMemProps;
@@ -837,7 +841,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .pNext = &dedicatedAllocateInfo,
         .allocationSize = nbProps.allocationSize,
-        .memoryTypeIndex = 0, // Memory type assigned in the next step
+        .memoryTypeIndex = 0 // Memory type assigned in the next step
     };
 
     mapMemoryTypeToIndex(nbProps.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, &allocInfo.memoryTypeIndex);
@@ -877,10 +881,8 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
         .queueFamilyIndexCount = 1,
         .pQueueFamilyIndices = &queueFamilyIndex_,
-        .queueFamilyIndexCount = 0,
-        .pQueueFamilyIndices = 0,
         // VK_IMAGE_LAYOUT_UNDEFINED is mandatory when using external memory
-        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
     };
 
     CheckResult(vkCreateImage(device, &image_create_info, nullptr, &externalTextureImage));
@@ -895,7 +897,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .xChromaOffset = nbFormatProps.suggestedXChromaOffset,
         .yChromaOffset = nbFormatProps.suggestedYChromaOffset,
         .chromaFilter = VK_FILTER_LINEAR,
-        .forceExplicitReconstruction = false,
+        .forceExplicitReconstruction = false
     };
 
     if (nbFormatProps.format == VK_FORMAT_UNDEFINED) {
@@ -925,7 +927,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
                 VK_COMPONENT_SWIZZLE_IDENTITY,
                 VK_COMPONENT_SWIZZLE_IDENTITY,
                 VK_COMPONENT_SWIZZLE_IDENTITY,
-                VK_COMPONENT_SWIZZLE_IDENTITY,
+                VK_COMPONENT_SWIZZLE_IDENTITY
             },
         .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1},
     };
@@ -949,7 +951,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
         .minLod = 0.0f,
         .maxLod = 0.0f,
         .borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE,
-        .unnormalizedCoordinates = VK_FALSE,
+        .unnormalizedCoordinates = VK_FALSE
     };
     CheckResult(vkCreateSampler(device, &sampler, nullptr, &externalTextureInfo.sampler));
 
@@ -959,7 +961,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     VkDescriptorImageInfo imageInfo = {
         .sampler = externalTextureInfo.sampler,
         .imageView = externalTextureInfo.view,
-        .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
     };
 
     VkDescriptorBufferInfo bufferInfo = {
@@ -992,6 +994,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     recordCommandBuffer();
     OH_LOG_INFO(LOG_APP, "hwBufferToTexture end");
 }
+// [End buffer_to_texture]
 
 void VulkanRender::recordCommandBuffer() {
     for (int bufferIndex = 0; bufferIndex < swapchainInfo.swapchainLength; bufferIndex++) {
@@ -1032,7 +1035,7 @@ void VulkanRender::recordCommandBuffer() {
             .width = (float)swapchainInfo.displaySize.width,
             .height = (float)swapchainInfo.displaySize.height,
             .minDepth = .0f,
-            .maxDepth = .1f,
+            .maxDepth = .1f
         };
         vkCmdSetViewport(renderInfo.cmdBuffer[bufferIndex], 0, 1, &viewport);
         auto scissor = VkRect2D{
@@ -1070,8 +1073,8 @@ void VulkanRender::setImageLayout(VkCommandBuffer cmdBuffer, VkImage image, VkIm
                 .baseMipLevel = 0,
                 .levelCount = 1,
                 .baseArrayLayer = 0,
-                .layerCount = 1,
-            },
+                .layerCount = 1
+            }
     };
 
     switch (oldImageLayout) {
@@ -1152,7 +1155,7 @@ void VulkanRender::render() {
         .swapchainCount = 1,
         .pSwapchains = &swapchainInfo.swapchain,
         .pImageIndices = &nextIndex,
-        .pResults = nullptr,
+        .pResults = nullptr
     };
     vkQueuePresentKHR(graphicsQueue, &presentInfo);
     OH_LOG_INFO(LOG_APP, "renderImpl end");
