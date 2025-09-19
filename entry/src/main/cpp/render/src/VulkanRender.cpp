@@ -41,6 +41,7 @@ VulkanRender::VulkanRender() { vkExample::utils::LoadVulkanLibrary(); }
 
 VulkanRender::~VulkanRender() {}
 
+// [Start setup_native_window]
 void VulkanRender::SetupWindow(NativeWindow *nativeWindow) {
     nativeWindow_ = nativeWindow;
     CreateInstance();
@@ -57,6 +58,7 @@ void VulkanRender::SetupWindow(NativeWindow *nativeWindow) {
     createUniformBuffer();
     deviceInfoInitialized = true;
 }
+// [End setup_native_window]
 
 bool VulkanRender::CreateInstance() {
     VkApplicationInfo appInfo{};
@@ -113,7 +115,7 @@ std::vector<const char *> VulkanRender::GetRequiredExtensions() {
     return extensions;
 }
 
-
+// [Start create_surface]
 bool VulkanRender::CreateSurface() {
     VkSurfaceCreateInfoOHOS surfaceCreateInfo{};
     surfaceCreateInfo.sType = VK_STRUCTURE_TYPE_SURFACE_CREATE_INFO_OHOS;
@@ -127,6 +129,7 @@ bool VulkanRender::CreateSurface() {
     bool res = CheckResult(vkCreateSurfaceOHOS(instance, &surfaceCreateInfo, nullptr, &surface));
     return res;
 }
+// [End create_surface]
 
 bool VulkanRender::PickPhysicalDevice() {
     uint32_t deviceCount = 0;
@@ -789,6 +792,7 @@ void VulkanRender::createOtherStaff() {
     CheckResult(vkCreateSemaphore(device, &semaphoreCreateInfo, nullptr, &renderInfo.semaphore));
 }
 
+// [Start buffer_to_texture]
 void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMatrix[16]) {
     OH_LOG_Print(LOG_APP, LOG_INFO, 0xFF00, "VulkanRenderThread", "hwBufferToTexture.");
     if (!deviceInfoInitialized) {
@@ -990,6 +994,7 @@ void VulkanRender::hwBufferToTexture(OH_NativeBuffer *buffer, float transformMat
     recordCommandBuffer();
     OH_LOG_INFO(LOG_APP, "hwBufferToTexture end");
 }
+// [End buffer_to_texture]
 
 void VulkanRender::recordCommandBuffer() {
     for (int bufferIndex = 0; bufferIndex < swapchainInfo.swapchainLength; bufferIndex++) {

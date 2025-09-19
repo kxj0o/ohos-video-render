@@ -26,6 +26,7 @@
 
 Player::~Player() { Player::StartRelease(); }
 
+// [Start create_video_decoder]
 int32_t Player::CreateVideoDecoder() {
     OH_LOG_INFO(LOG_APP, "video mime:%{public}s", sampleInfo_.videoCodecMime.c_str());
     int32_t ret = videoDecoder_->Create(sampleInfo_.videoCodecMime);
@@ -41,7 +42,9 @@ int32_t Player::CreateVideoDecoder() {
     }
     return AVCODEC_SAMPLE_ERR_OK;
 }
+// [End create_video_decoder]
 
+// [Start init_player]
 int32_t Player::Init(SampleInfo &sampleInfo) {
     std::unique_lock<std::mutex> lock(mutex_);
     if(isStarted_) {
@@ -80,7 +83,9 @@ ERROR_HANDLE:
     StartRelease();
     return AVCODEC_SAMPLE_ERR_ERROR;
 }
+// [End init_player]
 
+// [Start start_player]
 int32_t Player::Start() {
     std::unique_lock<std::mutex> lock(mutex_);
     int32_t ret;
@@ -118,6 +123,7 @@ int32_t Player::Start() {
     doneCond_.notify_all();
     return AVCODEC_SAMPLE_ERR_OK;
 }
+// [End start_player]
 
 void Player::Stop()
 {
@@ -167,12 +173,10 @@ void Player::Release() {
     }
     
     doneCond_.notify_all();
-    // Trigger the callback
-//    sampleInfo_.playDoneCallback(sampleInfo_.playDoneCallbackData);
-
     OH_LOG_INFO(LOG_APP, "Succeed");
 }
 
+// [Start input_thread]
 void Player::VideoDecInputThread() {
     while (true) {
         if (!isStarted_) {
@@ -212,7 +216,9 @@ void Player::VideoDecInputThread() {
         }
     }
 }
+// [End input_thread]
 
+// [Start output_thread]
 void Player::VideoDecOutputThread() {
     sampleInfo_.frameInterval = MICROSECOND / sampleInfo_.frameRate;
     while (true) {
@@ -256,4 +262,5 @@ void Player::VideoDecOutputThread() {
     }
     StartRelease();
 }
+// [End output_thread]
 
