@@ -466,13 +466,8 @@ void OpenGLRenderThread::DrawImage()
         return;
     }
 
-    if (isCameraRotated_) {
-        transformTmp = 3;
-        ComputeTransformByMatrix(transformTmp, matrix_);
-    } else {
-        transformTmp = 2;
-        ComputeTransformByMatrix(transformTmp, matrix_);
-    }
+    transformTmp = 2;
+    ComputeTransformByMatrix(transformTmp, matrix_);
 
     DrawVideoImage();
 }

@@ -50,11 +50,6 @@ public:
     }
     
     OHNativeWindow* GetNativeImageWindow();
-
-    void SetCameraRotation(bool isEnabled)
-    {
-        isCameraRotated_ = isEnabled;
-    }
  
 private:
     void Start();
@@ -63,8 +58,7 @@ private:
     std::atomic<bool> running_{ false };
     std::thread thread_;
     std::thread::id threadId_;
-
-    // 接收系统发送的Vsync信号，用于控制渲染节奏
+    
     bool InitNativeVsync();
     void DestroyNativeVsync();
     OH_NativeVSync *nativeVsync_ = nullptr;
@@ -108,8 +102,7 @@ private:
     EGLSurface encoderSurface_ = EGL_NO_SURFACE;
     int32_t encoderWidth_ = 0;
     int32_t encoderHeight_ = 0;
-
-    bool isCameraRotated_ = false;
+    
     std::atomic<bool> isTranscoding { false };
     float matrix_[16];
 };
