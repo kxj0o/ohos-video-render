@@ -47,12 +47,7 @@ int32_t Player::CreateVideoDecoder() {
 // [Start init_player]
 int32_t Player::Init(SampleInfo &sampleInfo) {
     std::unique_lock<std::mutex> lock(mutex_);
-    if(isStarted_) {
-        OH_LOG_ERROR(LOG_APP, "Already started.");
-        return AVCODEC_SAMPLE_ERR_ERROR;
-    }
-
-    if (demuxer_ != nullptr && videoDecoder_ != nullptr) {
+    if(isStarted_ || (demuxer_ != nullptr && videoDecoder_ != nullptr)) {
         OH_LOG_ERROR(LOG_APP, "Already started.");
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
@@ -65,23 +60,23 @@ int32_t Player::Init(SampleInfo &sampleInfo) {
     int32_t ret = demuxer_->Create(sampleInfo_);
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         OH_LOG_ERROR(LOG_APP, "Create demuxer failed");
-        goto ERROR_HANDLE;
+        doneCond_.notify_all();
+        lock.unlock();
+        StartRelease();
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
 
     ret = CreateVideoDecoder();
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         OH_LOG_ERROR(LOG_APP, "Create video decoder failed");
-        goto ERROR_HANDLE;
+        doneCond_.notify_all();
+        lock.unlock();
+        StartRelease();
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
 
     OH_LOG_INFO(LOG_APP, "Succeed");
     return AVCODEC_SAMPLE_ERR_OK;
-
-ERROR_HANDLE:
-    doneCond_.notify_all();
-    lock.unlock();
-    StartRelease();
-    return AVCODEC_SAMPLE_ERR_ERROR;
 }
 // [End init_player]
 
@@ -89,12 +84,7 @@ ERROR_HANDLE:
 int32_t Player::Start() {
     std::unique_lock<std::mutex> lock(mutex_);
     int32_t ret;
-    if (isStarted_) {
-        OH_LOG_ERROR(LOG_APP, "Already started.");
-        return AVCODEC_SAMPLE_ERR_ERROR;
-    }
-    
-    if(demuxer_ == nullptr) {
+    if (isStarted_ || demuxer_ == nullptr) {
         OH_LOG_ERROR(LOG_APP, "Already started.");
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
