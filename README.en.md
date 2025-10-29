@@ -1,7 +1,7 @@
 # Video Render
 
 ## Overview
-![img.png](img.png)本示例适用于视频解码后的视频画面渲染送显，渲染送显的方式包括基于XComponent渲染送显、基于OpenGL渲染送显、基于Vulkan渲染送显。本示例提供了视频渲染的多种方案，帮助开发者实现自定义播放器开发，了解视频解码到渲染的全流程。
+This sample demonstrates how to render and play videos after decoding based on XComponent, OpenGL, and Vulkan. It helps you build custom players and understand the entire process from video decoding to rendering.
 
 
 ## Effect
